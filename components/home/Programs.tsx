@@ -50,12 +50,12 @@ export default function Programs() {
               progressive overload.
             </p>
 
-            <Link
+            <a
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </Link>
+            </a>
 
           </div>
 
@@ -76,12 +76,12 @@ export default function Programs() {
               training methods.
             </p>
 
-            <Link
+            <a
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </Link>
+            </a>
 
           </div>
 
@@ -102,12 +102,12 @@ export default function Programs() {
               and nutrition.
             </p>
 
-            <Link
+            <a
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </Link>
+            </a>
 
           </div>
 
@@ -128,12 +128,12 @@ export default function Programs() {
               strength programming.
             </p>
 
-            <Link
+            <a
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </Link>
+            </a>
 
           </div>
 

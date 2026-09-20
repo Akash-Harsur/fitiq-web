@@ -8,14 +8,10 @@ import {
   History,
   Target,
   Headphones,
-  Star,
-  Apple,
-  Wrench,
-  Rocket,
-  ShieldCheck,
   CalendarDays,
   RotateCcw,
   Tag,
+  ShieldCheck,
 } from "lucide-react";
 
 const proFeatures = [
@@ -61,67 +57,19 @@ const proFeatures = [
   },
 ];
 
-const premiumFeatures = [
-  {
-    icon: Star,
-    title: "Everything in Pro",
-    description: "All Pro features are included.",
-  },
-  {
-    icon: Dumbbell,
-    title: "Fully Personalized Workout Plans",
-    description: "Custom workouts designed just for you.",
-  },
-  {
-    icon: Apple,
-    title: "Fully Personalized Nutrition Plans",
-    description: "Meal plans tailored to your lifestyle.",
-  },
-  {
-    icon: ChartNoAxesCombined,
-    title: "Advanced Body & Progress Analytics",
-    description: "Deep insights to optimize your results.",
-  },
-  {
-    icon: Wrench,
-    title: "Custom Workout Builder",
-    description: "Create and save your own workouts.",
-  },
-  {
-    icon: Camera,
-    title: "Unlimited Progress Photos",
-    description: "Capture and track your transformation.",
-  },
-  {
-    icon: Target,
-    title: "Personalized Goal Optimization",
-    description: "Optimize your plan as you progress.",
-  },
-  {
-    icon: Rocket,
-    title: "Early Access to New Features",
-    description: "Be the first to try new updates.",
-  },
-  {
-    icon: Headphones,
-    title: "Premium Priority Support",
-    description: "Top-level support, always.",
-  },
-];
-
 export default function Pricing() {
   return (
-    <section id="pricing" className="scroll-mt-[100px] bg-white py-16 md:py-20">
-      <div className="mx-auto max-w-6xl px-6 md:px-8">
+    <section
+      id="pricing"
+      className="scroll-mt-[80px] bg-white py-12 md:py-14"
+    >
+      <div className="mx-auto max-w-[1180px] px-6 md:px-8">
 
         {/* ================= HEADING ================= */}
 
         <div className="text-center">
-          <span className="inline-flex rounded-full border border-gray-200 bg-white px-5 py-2 text-xs font-semibold tracking-[0.25em] text-gray-600">
-            SIMPLE PRICING
-          </span>
 
-          <h2 className="mt-5 text-4xl font-black tracking-tight text-black md:text-5xl">
+          <h2 className="text-4xl font-black tracking-tight text-black md:text-5xl">
             Start Your Transformation
           </h2>
 
@@ -129,262 +77,208 @@ export default function Pricing() {
             Get complete access to personalized training, nutrition guidance
             and progress tracking.
           </p>
+
         </div>
 
-        {/* ================= PRICING CARDS ================= */}
+        {/* ================= PRICING CARD ================= */}
 
-        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-7 lg:grid-cols-2">
+        <div className="mx-auto mt-10">
 
-          {/* ================= PRO ================= */}
+          <div className="relative rounded-[30px] bg-black px-7 pb-8 pt-9 text-white shadow-xl md:px-10 md:pb-9 md:pt-10">
 
-          <div className="relative flex flex-col rounded-[28px] bg-black p-7 text-white shadow-xl md:p-8">
+            {/* ================= TOP ================= */}
 
-            {/* MOST POPULAR */}
+            <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
 
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-6 py-2.5 text-xs font-bold tracking-[0.12em] text-black shadow-md">
-              <span className="flex items-center gap-2">
-                <Star size={13} fill="currentColor" />
-                MOST POPULAR
-              </span>
+              {/* PLAN */}
+
+              <div>
+
+                <h3 className="text-3xl font-bold">
+                  Pro
+                </h3>
+
+                <p className="mt-1.5 text-base text-gray-400">
+                  For serious, consistent progress.
+                </p>
+
+              </div>
+
+              {/* PRICE + CTA */}
+
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+
+                <div className="flex items-baseline gap-2 whitespace-nowrap">
+
+                  <span className="text-5xl font-black tracking-tight text-white md:text-[56px]">
+                    ₹1,499
+                  </span>
+
+                  <span className="text-base text-gray-400">
+                    /month
+                  </span>
+
+                </div>
+
+                <Link
+                  href="/auth"
+                  className="flex min-w-[245px] items-center justify-center rounded-full bg-white px-7 py-4 text-base font-bold text-black transition hover:bg-gray-200"
+                >
+                  Start 3-Day Free Trial →
+                </Link>
+
+              </div>
+
             </div>
 
-            {/* BEST VALUE */}
+            {/* DIVIDER INSIDE CARD */}
+
+            <div className="my-8 border-t border-[#292929]" />
+
+            {/* ================= FEATURES ================= */}
 
             <div>
-              <span className="inline-flex rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                BEST VALUE
-              </span>
-            </div>
 
-            {/* TITLE */}
+              <p className="mb-6 text-[11px] font-bold uppercase tracking-[0.25em] text-[#7d8aa0]">
+                EVERYTHING INCLUDED
+              </p>
 
-            <h3 className="mt-5 text-3xl font-bold">
-              Pro
-            </h3>
+              <ul className="grid gap-x-12 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
 
-            <p className="mt-1.5 text-base text-gray-400">
-              For serious, consistent progress.
-            </p>
+                {proFeatures.map((feature) => {
+                  const Icon = feature.icon;
 
-            {/* ================= PRICE ================= */}
+                  return (
+                    <li
+                      key={feature.title}
+                      className="flex items-start gap-4"
+                    >
 
-            <div className="mt-7 flex items-center gap-4">
+                      <div className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[14px] bg-[#1b1b1b]">
+                        <Icon size={19} />
+                      </div>
 
-              {/* OLD PRICE */}
+                      <div className="pt-0.5">
 
-              <span className="text-xl font-bold text-gray-400 line-through">
-                ₹1,499
-              </span>
+                        <p className="text-sm font-bold leading-5 text-white">
+                          {feature.title}
+                        </p>
 
-              {/* NEW PRICE */}
+                        <p className="mt-1.5 text-xs leading-5 text-[#9aa5b5]">
+                          {feature.description}
+                        </p>
 
-              <span className="text-5xl font-black tracking-tight text-white">
-                ₹1,111
-              </span>
+                      </div>
 
-              {/* DISCOUNT */}
+                    </li>
+                  );
+                })}
 
-              <span className="rounded-xl bg-yellow-400 px-4 py-2.5 text-sm font-black text-black">
-                20% OFF
-              </span>
-
-              {/* MONTH */}
-
-              <span className="text-base text-gray-400">
-                /month
-              </span>
+              </ul>
 
             </div>
 
-            {/* CTA */}
-
-            <Link
-              href="/auth"
-              className="mt-7 flex w-full items-center justify-center rounded-full bg-white py-4 text-base font-semibold text-black transition hover:bg-gray-200"
-            >
-              Get Started →
-            </Link>
-
-            {/* DIVIDER */}
-
-            <div className="my-7 border-t border-gray-800" />
-
-            {/* FEATURES */}
-
-            <ul className="space-y-4">
-
-              {proFeatures.map((feature) => {
-                const Icon = feature.icon;
-
-                return (
-                  <li
-                    key={feature.title}
-                    className="flex items-start gap-4"
-                  >
-
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-                      <Icon size={18} />
-                    </div>
-
-                    <div className="pt-0.5">
-                      <p className="text-sm font-semibold leading-5 text-white">
-                        {feature.title}
-                      </p>
-
-                      <p className="mt-1 text-xs leading-5 text-gray-400">
-                        {feature.description}
-                      </p>
-                    </div>
-
-                  </li>
-                );
-              })}
-
-            </ul>
           </div>
 
-          {/* ================= PREMIUM ================= */}
-
-          <div className="relative flex flex-col rounded-[28px] border border-gray-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-black hover:shadow-xl md:p-8">
-
-            <span className="inline-flex w-fit rounded-full bg-gray-100 px-3.5 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700">
-              ULTIMATE EXPERIENCE
-            </span>
-
-            <h3 className="mt-5 text-3xl font-bold text-black">
-              Premium
-            </h3>
-
-            <p className="mt-1.5 text-base text-gray-500">
-              For complete personalized transformation.
-            </p>
-
-            {/* PRICE */}
-
-            <div className="mt-7 flex items-end gap-2">
-
-              <span className="text-5xl font-black tracking-tight text-black">
-                ₹4,999
-              </span>
-
-              <span className="mb-1 text-base text-gray-500">
-                /month
-              </span>
-
-            </div>
-
-            {/* CTA */}
-
-            <Link
-              href="/auth"
-              className="group mt-7 flex w-full items-center justify-center rounded-full border border-black py-4 text-base font-semibold text-black transition hover:bg-black hover:text-white"
-            >
-              Get Started
-              <span className="ml-2 transition-transform group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-
-            {/* DIVIDER */}
-
-            <div className="my-7 border-t border-gray-200" />
-
-            {/* FEATURES */}
-
-            <ul className="space-y-4">
-
-              {premiumFeatures.map((feature) => {
-                const Icon = feature.icon;
-
-                return (
-                  <li
-                    key={feature.title}
-                    className="flex items-start gap-4"
-                  >
-
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-black">
-                      <Icon size={18} />
-                    </div>
-
-                    <div className="pt-0.5">
-                      <p className="text-sm font-semibold leading-5 text-gray-900">
-                        {feature.title}
-                      </p>
-
-                      <p className="mt-1 text-xs leading-5 text-gray-500">
-                        {feature.description}
-                      </p>
-                    </div>
-
-                  </li>
-                );
-              })}
-
-            </ul>
-          </div>
         </div>
 
         {/* ================= TRUST BAR ================= */}
 
-        <div className="mx-auto mt-9 grid max-w-5xl grid-cols-2 overflow-hidden rounded-2xl border border-gray-200 bg-white md:grid-cols-4">
+        <div className="mx-auto mt-9 grid overflow-hidden rounded-[22px] border border-gray-200 bg-white md:grid-cols-4">
 
-          <div className="flex items-center gap-3 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
-            <CalendarDays size={21} className="shrink-0" />
+          {/* FREE TRIAL */}
+
+          <div className="flex items-center gap-4 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50">
+              <CalendarDays size={21} />
+            </div>
 
             <div>
-              <p className="text-sm font-semibold">
+
+              <p className="text-sm font-bold">
                 3-Day Free Trial
               </p>
 
-              <p className="text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500">
                 No credit card required
               </p>
+
             </div>
+
           </div>
 
-          <div className="flex items-center gap-3 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
-            <RotateCcw size={21} className="shrink-0" />
+          {/* CANCEL */}
+
+          <div className="flex items-center gap-4 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50">
+              <RotateCcw size={21} />
+            </div>
 
             <div>
-              <p className="text-sm font-semibold">
+
+              <p className="text-sm font-bold">
                 Cancel Anytime
               </p>
 
-              <p className="text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500">
                 Hassle-free cancellation
               </p>
+
             </div>
+
           </div>
 
-          <div className="flex items-center gap-3 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
-            <ShieldCheck size={21} className="shrink-0" />
+          {/* SECURE */}
+
+          <div className="flex items-center gap-4 border-b border-gray-200 p-5 md:border-b-0 md:border-r">
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50">
+              <ShieldCheck size={21} />
+            </div>
 
             <div>
-              <p className="text-sm font-semibold">
+
+              <p className="text-sm font-bold">
                 Secure Payments
               </p>
 
-              <p className="text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500">
                 100% safe & secure
               </p>
+
             </div>
+
           </div>
 
-          <div className="flex items-center gap-3 p-5">
-            <Tag size={21} className="shrink-0" />
+          {/* NO HIDDEN CHARGES */}
+
+          <div className="flex items-center gap-4 p-5">
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50">
+              <Tag size={21} />
+            </div>
 
             <div>
-              <p className="text-sm font-semibold">
+
+              <p className="text-sm font-bold">
                 No Hidden Charges
               </p>
 
-              <p className="text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500">
                 Transparent pricing
               </p>
+
             </div>
+
           </div>
 
         </div>
+
+        {/* ================= FULL WIDTH SEPARATOR ================= */}
+
+        <div className="mt-16 h-px w-full bg-gray-100" />
 
       </div>
     </section>
