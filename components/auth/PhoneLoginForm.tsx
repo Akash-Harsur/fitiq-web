@@ -20,7 +20,7 @@ export default function PhoneLoginForm({
    * Phone OTP is temporarily disabled.
    *
    * Firebase Phone Authentication will be enabled later
-   * when FitIQ is ready for production.
+   * when FitVIQ is ready for production.
    */
 
   const handleSendOTP = async (

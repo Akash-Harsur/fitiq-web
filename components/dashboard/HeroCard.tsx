@@ -20,12 +20,12 @@ export default function HeroCard({
         {/* Mobile Logo */}
         <div className="flex justify-center lg:hidden">
           <Image
-            src="/image/logo.jpeg"
-            alt="FitIQ Logo"
+            src="/image/logo.png"
+            alt="FitVIQ Logo"
             width={220}
             height={80}
             priority
-            className="fitiq-logo h-auto w-40 object-contain"
+            className="FitVIQ-logo h-auto w-40 object-contain"
           />
         </div>
 
@@ -55,12 +55,12 @@ export default function HeroCard({
         <div className="hidden w-72 shrink-0 justify-center lg:flex">
 
           <Image
-            src="/image/logo.jpeg"
-            alt="FitIQ Logo"
+            src="/image/logo.png"
+            alt="FitVIQ Logo"
             width={320}
             height={100}
             priority
-            className="fitiq-logo h-auto w-72 object-contain"
+            className="FitVIQ-logo h-auto w-72 object-contain"
           />
 
         </div>

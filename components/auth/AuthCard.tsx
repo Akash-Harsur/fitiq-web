@@ -15,12 +15,12 @@ export default function AuthCard() {
       {/* Logo */}
       <div className="flex justify-center">
         <Image
-          src="/image/logo.jpeg"
-          alt="FitIQ Logo"
+          src="/image/logo.png"
+          alt="FitVIQ Logo"
           width={230}
           height={65}
           priority
-          className="fitiq-logo h-auto w-auto"
+          className="FitVIQ-logo h-auto w-auto"
         />
       </div>
 

@@ -136,16 +136,16 @@ export default function Sidebar() {
           className={`flex items-center ${collapsed ? "justify-center" : "justify-between"
             }`}
         >
-          {/* FitIQ Logo */}
+          {/* FitVIQ Logo */}
 
           {!collapsed && (
             <Link href="/dashboard">
               <Image
-                src="/image/logo.jpeg"
-                alt="FitIQ"
+                src="/image/logo.png"
+                alt="FitVIQ"
                 width={150}
                 height={42}
-                className="fitiq-logo cursor-pointer"
+                className="FitVIQ-logo cursor-pointer"
                 priority
               />
             </Link>
@@ -191,7 +191,7 @@ export default function Sidebar() {
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-lg font-semibold text-zinc-900">
-                {user?.displayName || "FitIQ User"}
+                {user?.displayName || "FitVIQ User"}
               </h3>
 
               <p className="truncate text-sm text-zinc-500">

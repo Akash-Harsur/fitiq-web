@@ -285,7 +285,7 @@ export default function SettingsPage() {
                         <div className="mb-8">
 
                             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
-                                FitIQ
+                                FitVIQ
                             </p>
 
                             <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 md:text-4xl">
@@ -565,7 +565,7 @@ export default function SettingsPage() {
                                             </p>
 
                                             <p className="mt-1 text-sm text-zinc-500">
-                                                Get help from the FitIQ team
+                                                Get help from the FitVIQ team
                                             </p>
 
                                         </div>
@@ -612,7 +612,7 @@ export default function SettingsPage() {
                                         </p>
 
                                         <p className="mt-1 text-sm text-zinc-500">
-                                            Sign out of your FitIQ account
+                                            Sign out of your FitVIQ account
                                         </p>
 
                                     </div>
@@ -635,7 +635,7 @@ export default function SettingsPage() {
                                         </p>
 
                                         <p className="mt-1 text-sm text-zinc-500">
-                                            Permanently delete your FitIQ account
+                                            Permanently delete your FitVIQ account
                                         </p>
 
                                     </div>

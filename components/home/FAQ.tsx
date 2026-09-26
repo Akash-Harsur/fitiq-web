@@ -4,9 +4,9 @@ import { useState } from "react";
 
 const faqs = [
   {
-    question: "Who is FitIQ for?",
+    question: "Who is FitVIQ for?",
     answer:
-      "FitIQ is designed for beginners, intermediate and advanced fitness enthusiasts.",
+      "FitVIQ is designed for beginners, intermediate and advanced fitness enthusiasts.",
   },
   {
     question: "What do I get with the membership?",
@@ -20,7 +20,7 @@ const faqs = [
   {
     question: "Do I need a gym membership?",
     answer:
-      "No. FitIQ will offer both gym and home workout programs.",
+      "No. FitVIQ will offer both gym and home workout programs.",
   },
   {
     question: "Will new workout programs be added?",
@@ -28,9 +28,9 @@ const faqs = [
       "Yes. New workout programs and features will be added regularly.",
   },
   {
-    question: "Is FitIQ beginner friendly?",
+    question: "Is FitVIQ beginner friendly?",
     answer:
-      "Absolutely! FitIQ is designed for beginners as well as advanced users.",
+      "Absolutely! FitVIQ is designed for beginners as well as advanced users.",
   },
 ];
 
@@ -53,7 +53,7 @@ export default function FAQ() {
         </h2>
 
         <p className="mt-5 text-center text-gray-600">
-          Everything you need to know about FitIQ.
+          Everything you need to know about FitVIQ.
         </p>
 
         <div className="mt-16 space-y-6">

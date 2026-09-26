@@ -59,12 +59,12 @@ export default function Navbar() {
           className="flex shrink-0 items-center"
         >
           <Image
-            src="/image/logo.jpeg"
-            alt="FitIQ"
+            src="/image/logo.png"
+            alt="FitVIQ"
             width={185}
             height={56}
             priority
-            className="fitiq-logo block h-auto w-[185px] object-contain"
+            className="FitVIQ-logo block h-auto w-[185px] object-contain"
           />
         </Link>
 

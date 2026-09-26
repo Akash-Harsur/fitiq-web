@@ -11,7 +11,7 @@ export default function PrivacyPage() {
           {/* Header */}
           <div className="mb-12">
             <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-gray-500">
-              FitIQ
+              FitVIQ
             </p>
 
             <h1 className="text-4xl font-black tracking-tight text-gray-900 md:text-5xl">
@@ -31,14 +31,14 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ respects your privacy and is committed to protecting
+                FitVIQ respects your privacy and is committed to protecting
                 your personal information. This Privacy Policy explains what
                 information we may collect, how we use it, and the choices you
-                have when using FitIQ.
+                have when using FitVIQ.
               </p>
 
               <p className="mt-4">
-                By using FitIQ, you acknowledge the practices described in
+                By using FitVIQ, you acknowledge the practices described in
                 this Privacy Policy.
               </p>
             </section>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                 2. Information We Collect
               </h2>
 
-              <p>Depending on how you use FitIQ, we may collect:</p>
+              <p>Depending on how you use FitVIQ, we may collect:</p>
 
               <ul className="mt-4 list-disc space-y-2 pl-6">
                 <li>
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   Information that you voluntarily provide when contacting
-                  FitIQ.
+                  FitVIQ.
                 </li>
               </ul>
             </section>
@@ -79,11 +79,11 @@ export default function PrivacyPage() {
               <p>We may use your information to:</p>
 
               <ul className="mt-4 list-disc space-y-2 pl-6">
-                <li>Create and manage your FitIQ account.</li>
+                <li>Create and manage your FitVIQ account.</li>
                 <li>Provide personalized workout programs.</li>
                 <li>Calculate fitness and nutrition information.</li>
                 <li>Track workouts and progress.</li>
-                <li>Improve FitIQ features and user experience.</li>
+                <li>Improve FitVIQ features and user experience.</li>
                 <li>Respond to support and contact requests.</li>
                 <li>Maintain the security and functionality of the service.</li>
               </ul>
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ may process information related to your body
+                FitVIQ may process information related to your body
                 measurements, fitness goals, workout preferences, and
                 nutrition requirements in order to provide fitness-related
                 features.
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ may use third-party services to provide authentication,
+                FitVIQ may use third-party services to provide authentication,
                 database, hosting, payment, communication, and other
                 functionality.
               </p>
@@ -134,15 +134,15 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ may allow you to sign in using Google. When you use
-                Google Sign-In, Google may provide FitIQ with information
+                FitVIQ may allow you to sign in using Google. When you use
+                Google Sign-In, Google may provide FitVIQ with information
                 necessary to authenticate your account, such as your name,
                 email address, and profile information permitted through the
                 authentication process.
               </p>
 
               <p className="mt-4">
-                FitIQ does not receive or store your Google password.
+                FitVIQ does not receive or store your Google password.
               </p>
             </section>
 
@@ -153,7 +153,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                If you contact FitIQ through our website, we may collect the
+                If you contact FitVIQ through our website, we may collect the
                 information you provide, including your name, email address,
                 subject, and message.
               </p>
@@ -173,13 +173,13 @@ export default function PrivacyPage() {
               <p>
                 We do not sell your personal information. We may share
                 information with service providers when necessary to operate,
-                maintain, secure, or improve FitIQ.
+                maintain, secure, or improve FitVIQ.
               </p>
 
               <p className="mt-4">
                 We may also disclose information when required by applicable
                 law or when reasonably necessary to protect the rights,
-                security, or property of FitIQ or its users.
+                security, or property of FitVIQ or its users.
               </p>
             </section>
 
@@ -191,7 +191,7 @@ export default function PrivacyPage() {
 
               <p>
                 We take reasonable measures to protect information handled
-                through FitIQ against unauthorized access, loss, misuse, or
+                through FitVIQ against unauthorized access, loss, misuse, or
                 disclosure.
               </p>
 
@@ -228,7 +228,7 @@ export default function PrivacyPage() {
               </p>
 
               <p className="mt-4">
-                You can contact FitIQ if you have questions or requests
+                You can contact FitVIQ if you have questions or requests
                 regarding your personal information.
               </p>
             </section>
@@ -240,7 +240,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                If you want to request deletion of your FitIQ account or
+                If you want to request deletion of your FitVIQ account or
                 personal information, please contact us using the information
                 provided below.
               </p>
@@ -253,7 +253,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ and its service providers may use cookies or similar
+                FitVIQ and its service providers may use cookies or similar
                 technologies where necessary for authentication, functionality,
                 security, analytics, or improving the user experience.
               </p>
@@ -266,13 +266,13 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitIQ is not intended to knowingly collect personal
+                FitVIQ is not intended to knowingly collect personal
                 information from children without appropriate authorization.
               </p>
 
               <p className="mt-4">
                 If you believe that a child has provided personal information
-                to FitIQ without appropriate consent, please contact us.
+                to FitVIQ without appropriate consent, please contact us.
               </p>
             </section>
 
@@ -297,16 +297,16 @@ export default function PrivacyPage() {
 
               <p>
                 If you have questions about this Privacy Policy or want to
-                make a privacy-related request, please contact FitIQ.
+                make a privacy-related request, please contact FitVIQ.
               </p>
 
               <p className="mt-4">
                 Email:{" "}
                 <a
-                  href="mailto:support@fitiq.co.in"
+                  href="mailto:support@fitviq.com"
                   className="font-semibold text-black underline underline-offset-4 hover:text-gray-600"
                 >
-                  support@fitiq.co.in
+                  support@fitviq.com
                 </a>
               </p>
 
@@ -315,7 +315,7 @@ export default function PrivacyPage() {
                   href="/contact"
                   className="font-semibold text-black underline underline-offset-4 hover:text-gray-600"
                 >
-                  Contact FitIQ
+                  Contact FitVIQ
                 </Link>
               </p>
             </section>

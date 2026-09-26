@@ -103,9 +103,9 @@ export default function ContactPage() {
                         className="flex shrink-0 items-center"
                     >
                         <img
-                            src="/image/logo.jpeg"
-                            alt="FitIQ"
-                            className="fitiq-logo block h-auto w-[185px] object-contain"
+                            src="/image/logo.png"
+                            alt="FitVIQ"
+                            className="FitVIQ-logo block h-auto w-[185px] object-contain"
                         />
                     </Link>
 
@@ -194,7 +194,7 @@ export default function ContactPage() {
                         </h1>
 
                         <p className="mt-10 max-w-[650px] text-[18px] leading-8 text-[#31577d]">
-                            Have a question about FitIQ, your workout plan, subscription, or
+                            Have a question about FitVIQ, your workout plan, subscription, or
                             anything else? Send us a message and our team will get back to
                             you.
                         </p>
@@ -233,7 +233,7 @@ export default function ContactPage() {
                         >
                             <img
                                 src="/image/contact-gym.jpg"
-                                alt="FitIQ training"
+                                alt="FitVIQ training"
                                 className="h-full w-full object-cover"
                             />
                         </div>
@@ -265,16 +265,16 @@ export default function ContactPage() {
                             </h2>
 
                             <p className="mt-3 leading-7 text-gray-600">
-                                Questions about FitIQ, your account, workouts, or anything
+                                Questions about FitVIQ, your account, workouts, or anything
                                 else? We&apos;re here to help.
                             </p>
 
                             <a
-                                href="mailto:support@fitiq.co.in"
+                                href="mailto:support@fitviq.com"
                                 className="mt-6 inline-flex items-center gap-2 font-semibold text-[#101828] hover:underline"
                             >
                                 <Mail size={18} />
-                                support@fitiq.co.in
+                                support@fitviq.com
                             </a>
 
                         </div>
@@ -297,11 +297,11 @@ export default function ContactPage() {
                             </p>
 
                             <a
-                                href="mailto:support@fitiq.co.in"
+                                href="mailto:support@fitviq.com"
                                 className="mt-6 inline-flex items-center gap-2 font-semibold text-[#101828] hover:underline"
                             >
                                 <Mail size={18} />
-                                support@fitiq.co.in
+                                support@fitviq.com
                             </a>
 
                         </div>
@@ -324,11 +324,11 @@ export default function ContactPage() {
                             </p>
 
                             <a
-                                href="mailto:support@fitiq.co.in"
+                                href="mailto:support@fitviq.com"
                                 className="mt-6 inline-flex items-center gap-2 font-semibold text-[#101828] hover:underline"
                             >
                                 <Mail size={18} />
-                                support@fitiq.co.in
+                                support@fitviq.com
                             </a>
 
                         </div>
@@ -409,10 +409,10 @@ export default function ContactPage() {
                                     </p>
 
                                     <a
-                                        href="mailto:support@fitiq.co.in"
+                                        href="mailto:support@fitviq.com"
                                         className="mt-1 block text-gray-600 hover:underline"
                                     >
-                                        support@fitiq.co.in
+                                        support@fitviq.com
                                     </a>
 
                                 </div>
@@ -484,7 +484,7 @@ export default function ContactPage() {
                                 </h3>
 
                                 <p className="mt-3 max-w-[420px] leading-7 text-gray-600">
-                                    Thanks for reaching out to FitIQ. Our team will get back to
+                                    Thanks for reaching out to FitVIQ. Our team will get back to
                                     you as soon as possible.
                                 </p>
 
@@ -773,7 +773,7 @@ export default function ContactPage() {
                                 You can use the same support email:
                                 <span className="font-semibold">
                                     {" "}
-                                    support@fitiq.co.in
+                                    support@fitviq.com
                                 </span>
                             </p>
 
@@ -792,7 +792,7 @@ export default function ContactPage() {
                 <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-8 py-10 text-sm text-gray-500 md:flex-row md:items-center md:justify-between lg:px-20">
 
                     <p>
-                        © {new Date().getFullYear()} FitIQ. All rights reserved.
+                        © {new Date().getFullYear()} FitVIQ. All rights reserved.
                     </p>
 
                     <div className="flex gap-6">

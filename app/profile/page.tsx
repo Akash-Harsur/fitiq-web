@@ -844,7 +844,7 @@ export default function ProfilePage() {
 
                 <p className="mt-1 text-sm text-zinc-500">
                   Basic information used to
-                  personalize FitIQ.
+                  personalize FitVIQ.
                 </p>
               </div>
 

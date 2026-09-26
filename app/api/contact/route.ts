@@ -70,11 +70,11 @@ export async function POST(request: Request) {
       replyTo: email,
 
       subject: subject
-        ? `FitIQ Contact: ${subject}`
+        ? `FitVIQ Contact: ${subject}`
         : `New Contact Message from ${firstName}`,
 
       text: `
-New message received from FitIQ website.
+New message received from FitVIQ website.
 
 Name: ${firstName} ${lastName || ""}
 Email: ${email}
@@ -86,7 +86,7 @@ ${message}
 
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-          <h2>New FitIQ Contact Message</h2>
+          <h2>New FitVIQ Contact Message</h2>
 
           <p>
             <strong>Name:</strong>

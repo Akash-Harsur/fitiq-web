@@ -14,11 +14,11 @@ export default function Features() {
         <div className="text-center">
 
           <span className="text-sm font-semibold uppercase tracking-[0.25em] text-gray-500">
-            WHY FITIQ
+            WHY FitVIQ
           </span>
 
           <p className="mx-auto mt-5 max-w-2xl text-lg text-gray-600">
-            FitIQ combines structured training, nutrition and progress
+            FitVIQ combines structured training, nutrition and progress
             tracking into one simple platform.
           </p>
 

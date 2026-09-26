@@ -197,7 +197,7 @@ export default function OnboardingPage() {
           <div className="w-full rounded-3xl border border-gray-200 bg-white p-8 shadow-xl">
             <StepHeader
               title="Complete Your Profile"
-              subtitle="Let's personalize your FitIQ experience."
+              subtitle="Let's personalize your FitVIQ experience."
             />
 
             <ProgressBar

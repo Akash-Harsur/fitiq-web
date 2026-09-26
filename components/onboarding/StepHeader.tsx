@@ -13,12 +13,12 @@ export default function StepHeader({
     <div className="mb-10 text-center">
       <div className="mb-6 flex justify-center">
         <Image
-          src="/image/logo.jpeg"
-          alt="FitIQ Logo"
+          src="/image/logo.png"
+          alt="FitVIQ Logo"
           width={140}
           height={45}
           priority
-          className="fitiq-logo rounded-xl"
+          className="FitVIQ-logo rounded-xl"
         />
       </div>
 

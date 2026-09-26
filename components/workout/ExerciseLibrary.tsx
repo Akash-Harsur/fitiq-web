@@ -59,7 +59,7 @@ export default function ExerciseLibrary() {
                 {/* Header */}
                 <div className="mb-8">
                     <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
-                        FitIQ Training
+                        FitVIQ Training
                     </p>
 
                     <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 md:text-4xl">
@@ -67,7 +67,7 @@ export default function ExerciseLibrary() {
                     </h1>
 
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500 md:text-base">
-                        Explore all exercises available in FitIQ.
+                        Explore all exercises available in FitVIQ.
                         Choose a muscle group to see the complete
                         exercise library.
                     </p>

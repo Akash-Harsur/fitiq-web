@@ -128,7 +128,7 @@ export default function RecommendationStep({
 
         <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-500">
           Based on your experience, goal and
-          available training days, FitIQ has
+          available training days, FitVIQ has
           selected the programs that fit you best.
         </p>
       </div>

@@ -34,12 +34,12 @@ export default function Hero() {
           {/* Logo */}
 
           <Image
-            src="/image/logo.jpeg"
-            alt="FitIQ Logo"
+            src="/image/logo.png"
+            alt="FitVIQ Logo"
             width={480}
             height={110}
             priority
-            className="fitiq-logo h-auto w-auto"
+            className="FitVIQ-logo h-auto w-auto"
           />
 
           {/* Badge */}

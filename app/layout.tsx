@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FitIQ",
+  title: "FitVIQ",
   description: "Your Personal Fitness Companion",
 };
 

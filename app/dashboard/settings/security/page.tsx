@@ -377,7 +377,7 @@ export default function SecurityPage() {
 
           <p className="mt-2 text-sm leading-6 text-zinc-500">
             Manage how you sign in and keep your
-            FitIQ account secure.
+            FitVIQ account secure.
           </p>
 
         </div>
@@ -407,7 +407,7 @@ export default function SecurityPage() {
 
                   <p className="mt-1 text-sm text-zinc-500">
                     Update the password used to sign
-                    in to FitIQ.
+                    in to FitVIQ.
                   </p>
 
                 </div>
@@ -671,10 +671,10 @@ export default function SecurityPage() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-zinc-500">
-                  Your FitIQ account is using Google
+                  Your FitVIQ account is using Google
                   authentication. Your password is
                   managed by Google and cannot be
-                  changed from FitIQ.
+                  changed from FitVIQ.
                 </p>
 
               </div>
@@ -707,7 +707,7 @@ export default function SecurityPage() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-zinc-500">
-                  Your FitIQ account uses phone
+                  Your FitVIQ account uses phone
                   verification instead of a password.
                   You will receive an OTP whenever
                   phone verification is required.
@@ -734,7 +734,7 @@ export default function SecurityPage() {
             <p className="mt-2 text-sm leading-6 text-zinc-500">
               Your account uses an authentication
               method that does not support changing
-              a password from FitIQ.
+              a password from FitVIQ.
             </p>
 
           </section>

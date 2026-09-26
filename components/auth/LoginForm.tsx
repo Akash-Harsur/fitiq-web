@@ -213,7 +213,7 @@ export default function LoginForm() {
 
         case "auth/popup-blocked":
           setError(
-            "Your browser blocked the Google sign-in popup. Please allow popups for FitIQ."
+            "Your browser blocked the Google sign-in popup. Please allow popups for FitVIQ."
           );
           break;
 

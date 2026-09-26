@@ -21,11 +21,11 @@ export default function Footer() {
           <div>
 
             <Image
-              src="/image/logo.jpeg"
-              alt="FitIQ Logo"
+              src="/image/logo.png"
+              alt="FitVIQ Logo"
               width={180}
               height={50}
-              className="fitiq-logo h-auto w-auto"
+              className="FitVIQ-logo h-auto w-auto"
             />
 
             <p className="mt-5 max-w-xs text-gray-600 leading-7">
@@ -207,7 +207,7 @@ export default function Footer() {
         <div className="mt-12 border-t border-gray-200 pt-6">
 
           <p className="text-center text-sm text-gray-500">
-            © 2026 FitIQ. All Rights Reserved.
+            © 2026 FitVIQ. All Rights Reserved.
           </p>
 
         </div>
