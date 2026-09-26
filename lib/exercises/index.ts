@@ -5,6 +5,7 @@ import { bicepsExercises } from "./biceps";
 import { tricepsExercises } from "./triceps";
 import { legExercises } from "./legs";
 import { coreExercises } from "./core";
+import { forearmExercises } from "./forearms";
 
 export const exerciseDatabase = {
   chest: chestExercises,
@@ -14,4 +15,5 @@ export const exerciseDatabase = {
   triceps: tricepsExercises,
   legs: legExercises,
   core: coreExercises,
+  forearms: forearmExercises,
 };

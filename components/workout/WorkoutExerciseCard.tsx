@@ -6,6 +6,8 @@ import {
   ChevronUp,
   Check,
   Dumbbell,
+  Timer,
+  StretchHorizontal,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -32,27 +34,24 @@ export default function WorkoutExerciseCard({
     completedExerciseIds.includes(exercise.id);
 
   /*
-   * =========================================
+   * ============================================================
+   * ITEM TYPES
+   * ============================================================
+   */
+
+  const isStretch = exercise.type === "stretch";
+  const isCardio = exercise.type === "cardio";
+
+  /*
+   * ============================================================
    * COMPLETE EXERCISE
-   * =========================================
-   *
-   * When the user completes an exercise:
-   *
-   * 1. Save the completion
-   * 2. Collapse the current exercise
-   * 3. Scroll to the next exercise
+   * ============================================================
    */
 
   const handleCompleteExercise = () => {
     completeExercise(exercise.id);
 
-    // Collapse current exercise
     setExpanded(false);
-
-    /*
-     * Give React a moment to update the UI
-     * before scrolling to the next exercise.
-     */
 
     setTimeout(() => {
       const exercises = Array.from(
@@ -81,26 +80,263 @@ export default function WorkoutExerciseCard({
   };
 
   /*
-   * =========================================
+   * ============================================================
    * EXERCISE IMAGE CHECK
-   * =========================================
-   *
-   * Some exercises such as Squat, Bench and
-   * Deadlift currently don't have an image.
-   *
-   * Never pass an empty string to Next/Image.
+   * ============================================================
    */
 
   const hasExerciseImage =
     typeof exercise.image === "string" &&
     exercise.image.trim() !== "";
 
+  /*
+   * ============================================================
+   * HEADER BADGES
+   * ============================================================
+   *
+   * Normal exercises:
+   * EXACT SAME UI AS BEFORE
+   *
+   * Stretch:
+   * Shows Mobility + duration/reps instead of "0 Sets".
+   * ============================================================
+   */
+
+  const renderBadges = () => {
+    /*
+     * ----------------------------------------------------------
+     * STRETCH / MOBILITY
+     * ----------------------------------------------------------
+     */
+
+    if (isStretch) {
+      return (
+        <>
+          <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            <StretchHorizontal size={13} />
+            Mobility
+          </span>
+
+          {exercise.duration !== undefined && (
+            <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+              <Timer size={13} />
+              {exercise.duration >= 60
+                ? `${exercise.duration / 60} min`
+                : `${exercise.duration} sec`}
+            </span>
+          )}
+
+          {exercise.reps !== undefined && (
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+              {exercise.reps} reps
+            </span>
+          )}
+        </>
+      );
+    }
+
+    /*
+     * ----------------------------------------------------------
+     * CARDIO
+     * ----------------------------------------------------------
+     */
+
+    if (isCardio) {
+      return (
+        <>
+          <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            <Timer size={13} />
+            Cardio
+          </span>
+
+          {exercise.duration !== undefined && (
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+              {exercise.duration} min
+            </span>
+          )}
+        </>
+      );
+    }
+
+    /*
+     * ----------------------------------------------------------
+     * NORMAL EXERCISE
+     * ----------------------------------------------------------
+     *
+     * IMPORTANT:
+     * This section is intentionally unchanged.
+     * ----------------------------------------------------------
+     */
+
+    return (
+      <>
+        {/* WORKING SET COUNT */}
+
+        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+          {exercise.workingSets.length} Sets
+        </span>
+
+        {/* WARM-UP */}
+
+        {exercise.warmup &&
+          exercise.warmup.length > 0 && (
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+              Warm-up
+            </span>
+          )}
+
+        {/* BACK-OFF */}
+
+        {exercise.backoff && (
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            Back-off
+          </span>
+        )}
+
+        {/* DROP SET */}
+
+        {exercise.dropSet &&
+          exercise.dropSet.length > 0 && (
+            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+              Drop Set
+            </span>
+          )}
+
+        {/* SUPERSET */}
+
+        {exercise.superset && (
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            Superset
+          </span>
+        )}
+
+        {/* REST */}
+
+        {exercise.rest && (
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            Rest {exercise.rest}
+          </span>
+        )}
+      </>
+    );
+  };
+
+  /*
+   * ============================================================
+   * STRETCH CONTENT
+   * ============================================================
+   *
+   * Only used when type === "stretch".
+   *
+   * Normal exercise content is NOT changed.
+   * ============================================================
+   */
+
+  const renderStretchContent = () => {
+    return (
+      <>
+        {/* MOBILITY DETAILS */}
+
+        <div className="border-b border-zinc-200 p-5 md:p-6">
+          <h3 className="mb-4 text-lg font-bold text-zinc-900">
+            Mobility
+          </h3>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {exercise.duration !== undefined && (
+              <div className="rounded-2xl bg-zinc-50 p-5">
+                <div className="flex items-center gap-2 text-sm font-medium text-zinc-500">
+                  <Timer size={17} />
+                  Duration
+                </div>
+
+                <p className="mt-2 text-2xl font-bold text-zinc-900">
+                  {exercise.duration >= 60
+                    ? `${exercise.duration / 60} min`
+                    : `${exercise.duration} sec`}
+                </p>
+              </div>
+            )}
+
+            {exercise.reps !== undefined && (
+              <div className="rounded-2xl bg-zinc-50 p-5">
+                <div className="text-sm font-medium text-zinc-500">
+                  Repetitions
+                </div>
+
+                <p className="mt-2 text-2xl font-bold text-zinc-900">
+                  {exercise.reps} reps
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* INSTRUCTIONS */}
+
+        {exercise.notes && (
+          <div className="border-b border-zinc-200 p-5 md:p-6">
+            <h3 className="mb-2 text-lg font-bold text-zinc-900">
+              Instructions
+            </h3>
+
+            <p className="text-sm leading-6 text-zinc-600">
+              {exercise.notes}
+            </p>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  /*
+   * ============================================================
+   * CARDIO CONTENT
+   * ============================================================
+   */
+
+  const renderCardioContent = () => {
+    return (
+      <>
+        <div className="border-b border-zinc-200 p-5 md:p-6">
+          <h3 className="mb-4 text-lg font-bold text-zinc-900">
+            Cardio
+          </h3>
+
+          {exercise.duration !== undefined && (
+            <div className="rounded-2xl bg-zinc-50 p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-zinc-500">
+                <Timer size={17} />
+                Duration
+              </div>
+
+              <p className="mt-2 text-2xl font-bold text-zinc-900">
+                {exercise.duration} minutes
+              </p>
+            </div>
+          )}
+        </div>
+
+        {exercise.notes && (
+          <div className="border-b border-zinc-200 p-5 md:p-6">
+            <h3 className="mb-2 text-lg font-bold text-zinc-900">
+              Instructions
+            </h3>
+
+            <p className="text-sm leading-6 text-zinc-600">
+              {exercise.notes}
+            </p>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <div
       data-workout-exercise={exercise.id}
       className="overflow-hidden rounded-xl border border-zinc-300 bg-white"
     >
-
       {/* =========================================
           HEADER
       ========================================= */}
@@ -115,66 +351,18 @@ export default function WorkoutExerciseCard({
         <div className="min-w-0">
 
           <h2
-            className={`text-xl font-bold tracking-tight md:text-2xl ${
-              isCompleted
-                ? "text-zinc-500"
-                : "text-zinc-900"
-            }`}
+            className={`text-xl font-bold tracking-tight md:text-2xl ${isCompleted
+              ? "text-zinc-500"
+              : "text-zinc-900"
+              }`}
           >
             {exercise.name}
           </h2>
 
           <div className="mt-2 flex flex-wrap gap-2">
-
-            {/* WORKING SET COUNT */}
-
-            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-              {exercise.workingSets.length} Sets
-            </span>
-
-            {/* WARM-UP */}
-
-            {exercise.warmup &&
-              exercise.warmup.length > 0 && (
-                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                  Warm-up
-                </span>
-              )}
-
-            {/* BACK-OFF */}
-
-            {exercise.backoff && (
-              <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                Back-off
-              </span>
-            )}
-
-            {/* DROP SET */}
-
-            {exercise.dropSet &&
-              exercise.dropSet.length > 0 && (
-                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                  Drop Set
-                </span>
-              )}
-
-            {/* SUPERSET */}
-
-            {exercise.superset && (
-              <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                Superset
-              </span>
-            )}
-
-            {/* REST */}
-
-            {exercise.rest && (
-              <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                Rest {exercise.rest}
-              </span>
-            )}
-
+            {renderBadges()}
           </div>
+
         </div>
 
         {/* EXPAND ICON */}
@@ -212,10 +400,24 @@ export default function WorkoutExerciseCard({
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center rounded-2xl bg-zinc-100">
-                  <Dumbbell
-                    size={64}
-                    className="text-zinc-300"
-                  />
+
+                  {isStretch ? (
+                    <StretchHorizontal
+                      size={64}
+                      className="text-zinc-300"
+                    />
+                  ) : isCardio ? (
+                    <Timer
+                      size={64}
+                      className="text-zinc-300"
+                    />
+                  ) : (
+                    <Dumbbell
+                      size={64}
+                      className="text-zinc-300"
+                    />
+                  )}
+
                 </div>
               )}
 
@@ -241,15 +443,28 @@ export default function WorkoutExerciseCard({
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center rounded-2xl bg-zinc-100">
-                    <Dumbbell
-                      size={56}
-                      className="text-zinc-300"
-                    />
+
+                    {isStretch ? (
+                      <StretchHorizontal
+                        size={56}
+                        className="text-zinc-300"
+                      />
+                    ) : isCardio ? (
+                      <Timer
+                        size={56}
+                        className="text-zinc-300"
+                      />
+                    ) : (
+                      <Dumbbell
+                        size={56}
+                        className="text-zinc-300"
+                      />
+                    )}
+
                   </div>
                 )}
 
               </div>
-
             </div>
 
             {/* =========================================
@@ -259,206 +474,228 @@ export default function WorkoutExerciseCard({
             <div>
 
               {/* =========================================
-                  WARM-UP
+                  STRETCH / MOBILITY
               ========================================= */}
 
-              {exercise.warmup &&
-                exercise.warmup.length > 0 && (
+              {isStretch && (
+                renderStretchContent()
+              )}
+
+              {/* =========================================
+                  CARDIO
+              ========================================= */}
+
+              {isCardio && (
+                renderCardioContent()
+              )}
+
+              {/* =========================================
+                  NORMAL EXERCISE CONTENT
+                  =========================================
+                  
+                  IMPORTANT:
+                  This is the existing exercise UI.
+                  No layout changes.
+              ========================================= */}
+
+              {!isStretch && !isCardio && (
+                <>
+                  {/* =========================================
+                      WARM-UP
+                  ========================================= */}
+
+                  {exercise.warmup &&
+                    exercise.warmup.length > 0 && (
+                      <div className="border-b border-zinc-200 p-5 md:p-6">
+
+                        <h3 className="mb-4 text-lg font-bold text-zinc-900">
+                          Warm-up
+                        </h3>
+
+                        <div className="space-y-3">
+
+                          {exercise.warmup.map(
+                            (set, index) => (
+                              <div
+                                key={index}
+                                className="flex flex-wrap items-center gap-4 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
+                              >
+                                <span className="font-semibold text-zinc-900">
+                                  Set {index + 1}
+                                </span>
+
+                                <span className="text-zinc-700">
+                                  × {set.reps} reps
+                                </span>
+
+                                <span className="text-sm text-zinc-500">
+                                  ({set.percent}% of Working Set)
+                                </span>
+                              </div>
+                            )
+                          )}
+
+                        </div>
+                      </div>
+                    )}
+
+                  {/* =========================================
+                      WORKING SETS
+                  ========================================= */}
+
                   <div className="border-b border-zinc-200 p-5 md:p-6">
 
                     <h3 className="mb-4 text-lg font-bold text-zinc-900">
-                      Warm-up
+                      Working Sets
                     </h3>
 
                     <div className="space-y-3">
 
-                      {exercise.warmup.map(
-                        (set, index) => (
+                      {exercise.workingSets.map(
+                        (set) => (
                           <div
-                            key={index}
-                            className="flex flex-wrap items-center gap-4 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
+                            key={set.label}
+                            className="flex items-center gap-5 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
                           >
-
                             <span className="font-semibold text-zinc-900">
-                              Set {index + 1}
+                              {set.label}
                             </span>
 
                             <span className="text-zinc-700">
                               × {set.reps} reps
                             </span>
-
-                            <span className="text-sm text-zinc-500">
-                              ({set.percent}% of Working Set)
-                            </span>
-
                           </div>
                         )
                       )}
 
                     </div>
                   </div>
-                )}
 
-              {/* =========================================
-                  WORKING SETS
-              ========================================= */}
+                  {/* =========================================
+                      BACK-OFF
+                  ========================================= */}
 
-              <div className="border-b border-zinc-200 p-5 md:p-6">
+                  {exercise.backoff && (
+                    <div className="border-b border-zinc-200 p-5 md:p-6">
 
-                <h3 className="mb-4 text-lg font-bold text-zinc-900">
-                  Working Sets
-                </h3>
+                      <h3 className="mb-4 text-lg font-bold text-zinc-900">
+                        Back-off
+                      </h3>
 
-                <div className="space-y-3">
-
-                  {exercise.workingSets.map(
-                    (set) => (
-                      <div
-                        key={set.label}
-                        className="flex items-center gap-5 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
-                      >
+                      <div className="flex flex-wrap items-center gap-5">
 
                         <span className="font-semibold text-zinc-900">
-                          {set.label}
+                          Set 1
                         </span>
 
                         <span className="text-zinc-700">
-                          × {set.reps} reps
+                          × {exercise.backoff.reps} reps
+                        </span>
+
+                        <span className="text-sm text-zinc-500">
+                          ({100 - exercise.backoff.percent}% of Last Working Set)
                         </span>
 
                       </div>
-                    )
+                    </div>
                   )}
 
-                </div>
-              </div>
+                  {/* =========================================
+                      DROP SET
+                  ========================================= */}
 
-              {/* =========================================
-                  BACK-OFF
-              ========================================= */}
+                  {exercise.dropSet &&
+                    exercise.dropSet.length > 0 && (
+                      <div className="border-b border-zinc-200 p-5 md:p-6">
 
-              {exercise.backoff && (
-                <div className="border-b border-zinc-200 p-5 md:p-6">
+                        <h3 className="mb-4 text-lg font-bold text-zinc-900">
+                          Drop Set
+                        </h3>
 
-                  <h3 className="mb-4 text-lg font-bold text-zinc-900">
-                    Back-off
-                  </h3>
+                        <div className="space-y-3">
 
-                  <div className="flex flex-wrap items-center gap-5">
+                          {exercise.dropSet.map(
+                            (set, index) => (
+                              <div
+                                key={index}
+                                className="flex flex-wrap items-center gap-5 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
+                              >
+                                <span className="font-semibold text-zinc-900">
+                                  Set {index + 1}
+                                </span>
 
-                    <span className="font-semibold text-zinc-900">
-                      Set 1
-                    </span>
+                                <span className="text-zinc-700">
+                                  × {set.reps} reps
+                                </span>
 
-                    <span className="text-zinc-700">
-                      × {exercise.backoff.reps} reps
-                    </span>
+                                <span className="text-sm text-zinc-500">
+                                  {100 - set.percent}% of previous set
+                                </span>
+                              </div>
+                            )
+                          )}
 
-                    <span className="text-sm text-zinc-500">
-                      ({100 - exercise.backoff.percent}% of Last Working Set)
-                    </span>
+                        </div>
+                      </div>
+                    )}
 
-                  </div>
+                  {/* =========================================
+                      SUPERSET
+                  ========================================= */}
 
-                </div>
-              )}
+                  {exercise.superset && (
+                    <div className="border-b border-zinc-200 p-5 md:p-6">
 
-              {/* =========================================
-                  DROP SET
-              ========================================= */}
+                      <h3 className="mb-4 text-lg font-bold text-zinc-900">
+                        Superset
+                      </h3>
 
-              {exercise.dropSet &&
-                exercise.dropSet.length > 0 && (
-                  <div className="border-b border-zinc-200 p-5 md:p-6">
+                      <div className="rounded-2xl bg-zinc-50 p-4">
 
-                    <h3 className="mb-4 text-lg font-bold text-zinc-900">
-                      Drop Set
-                    </h3>
+                        <p className="font-semibold text-zinc-900">
+                          {exercise.superset.name}
+                        </p>
 
-                    <div className="space-y-3">
+                        <p className="mt-1 text-sm text-zinc-500">
+                          {exercise.superset.reps} reps
+                        </p>
 
-                      {exercise.dropSet.map(
-                        (set, index) => (
-                          <div
-                            key={index}
-                            className="flex flex-wrap items-center gap-5 border-b border-zinc-100 pb-3 last:border-0 last:pb-0"
-                          >
+                      </div>
+                    </div>
+                  )}
 
-                            <span className="font-semibold text-zinc-900">
-                              Set {index + 1}
-                            </span>
+                  {/* =========================================
+                      NOTES
+                  ========================================= */}
 
-                            <span className="text-zinc-700">
-                              × {set.reps} reps
-                            </span>
+                  {exercise.notes && (
+                    <div className="border-b border-zinc-200 p-5 md:p-6">
 
-                            <span className="text-sm text-zinc-500">
-                              {100 - set.percent}% of previous set
-                            </span>
+                      <h3 className="mb-2 text-lg font-bold text-zinc-900">
+                        Notes
+                      </h3>
 
-                          </div>
-                        )
-                      )}
+                      <p className="text-sm leading-6 text-zinc-600">
+                        {exercise.notes}
+                      </p>
 
                     </div>
-                  </div>
-                )}
+                  )}
 
-              {/* =========================================
-                  SUPERSET
-              ========================================= */}
+                  {/* =========================================
+                      REST
+                  ========================================= */}
 
-              {exercise.superset && (
-                <div className="border-b border-zinc-200 p-5 md:p-6">
+                  {exercise.rest && (
+                    <div className="border-b border-zinc-200 p-5 md:p-6">
 
-                  <h3 className="mb-4 text-lg font-bold text-zinc-900">
-                    Superset
-                  </h3>
+                      <p className="text-sm text-zinc-600">
+                        Rest {exercise.rest} between sets
+                      </p>
 
-                  <div className="rounded-2xl bg-zinc-50 p-4">
-
-                    <p className="font-semibold text-zinc-900">
-                      {exercise.superset.name}
-                    </p>
-
-                    <p className="mt-1 text-sm text-zinc-500">
-                      {exercise.superset.reps} reps
-                    </p>
-
-                  </div>
-                </div>
-              )}
-
-              {/* =========================================
-                  NOTES
-              ========================================= */}
-
-              {exercise.notes && (
-                <div className="border-b border-zinc-200 p-5 md:p-6">
-
-                  <h3 className="mb-2 text-lg font-bold text-zinc-900">
-                    Notes
-                  </h3>
-
-                  <p className="text-sm leading-6 text-zinc-600">
-                    {exercise.notes}
-                  </p>
-
-                </div>
-              )}
-
-              {/* =========================================
-                  REST
-              ========================================= */}
-
-              {exercise.rest && (
-                <div className="border-b border-zinc-200 p-5 md:p-6">
-
-                  <p className="text-sm text-zinc-600">
-                    Rest {exercise.rest} between sets
-                  </p>
-
-                </div>
+                    </div>
+                  )}
+                </>
               )}
 
               {/* =========================================
@@ -470,11 +707,10 @@ export default function WorkoutExerciseCard({
                 <button
                   type="button"
                   onClick={handleCompleteExercise}
-                  className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-5 py-4 text-sm font-semibold transition-all md:text-base ${
-                    isCompleted
-                      ? "border-black bg-black text-white hover:bg-zinc-800"
-                      : "border-zinc-300 bg-white text-black hover:border-black hover:bg-zinc-50"
-                  }`}
+                  className={`flex w-full items-center justify-center gap-2 rounded-2xl border px-5 py-4 text-sm font-semibold transition-all md:text-base ${isCompleted
+                    ? "border-black bg-black text-white hover:bg-zinc-800"
+                    : "border-zinc-300 bg-white text-black hover:border-black hover:bg-zinc-50"
+                    }`}
                 >
 
                   {isCompleted && (
@@ -482,8 +718,16 @@ export default function WorkoutExerciseCard({
                   )}
 
                   {isCompleted
-                    ? "Exercise Completed"
-                    : "Complete Exercise"}
+                    ? isStretch
+                      ? "Stretch Completed"
+                      : isCardio
+                        ? "Cardio Completed"
+                        : "Exercise Completed"
+                    : isStretch
+                      ? "Complete Stretch"
+                      : isCardio
+                        ? "Complete Cardio"
+                        : "Complete Exercise"}
 
                 </button>
 

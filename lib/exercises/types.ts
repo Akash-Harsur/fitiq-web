@@ -5,7 +5,8 @@ export type MuscleGroup =
   | "biceps"
   | "triceps"
   | "legs"
-  | "core";
+  | "core"
+  | "forearms";
 
 export type ExerciseCategory =
   | "compound"
