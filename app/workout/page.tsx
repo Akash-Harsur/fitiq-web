@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -17,8 +18,9 @@ import { WorkoutDay } from "@/lib/workouts/types";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkout } from "@/contexts/WorkoutContext";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
-export default function WorkoutPage() {
+function WorkoutContent() {
   const router = useRouter();
 
   const {
@@ -284,44 +286,6 @@ export default function WorkoutPage() {
 
   /*
    * =========================================
-   * NOT LOGGED IN
-   * =========================================
-   */
-
-  if (!user) {
-    return (
-      <div className="flex min-h-screen bg-zinc-50">
-
-        <Sidebar />
-
-        <main className="flex min-w-0 flex-1 items-center justify-center p-6">
-
-          <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
-
-            <h1 className="text-xl font-bold text-zinc-900">
-              Please sign in
-            </h1>
-
-            <button
-              type="button"
-              onClick={() =>
-                router.push("/login")
-              }
-              className="mt-5 rounded-xl bg-black px-6 py-3 text-sm font-semibold text-white"
-            >
-              Go to Login
-            </button>
-
-          </div>
-
-        </main>
-
-      </div>
-    );
-  }
-
-  /*
-   * =========================================
    * WORKOUT FAILED
    * =========================================
    */
@@ -452,15 +416,11 @@ export default function WorkoutPage() {
   return (
     <div className="flex min-h-screen bg-zinc-50">
 
-      {/* =========================================
-          DASHBOARD SIDEBAR
-      ========================================== */}
+      {/* DASHBOARD SIDEBAR */}
 
       <Sidebar />
 
-      {/* =========================================
-          WORKOUT CONTENT
-      ========================================== */}
+      {/* WORKOUT CONTENT */}
 
       <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-6">
 
@@ -539,5 +499,19 @@ export default function WorkoutPage() {
       </main>
 
     </div>
+  );
+}
+
+/*
+ * =========================================
+ * PROTECTED WORKOUT PAGE
+ * =========================================
+ */
+
+export default function WorkoutPage() {
+  return (
+    <ProtectedRoute>
+      <WorkoutContent />
+    </ProtectedRoute>
   );
 }
