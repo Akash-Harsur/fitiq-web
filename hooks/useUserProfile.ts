@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -24,18 +25,19 @@ export type UserProfile = {
 };
 
 export function useUserProfile() {
-  const { user, loading: authLoading } =
-    useAuth();
+  const { user, loading: authLoading } = useAuth();
 
-  const [profile, setProfile] =
-    useState<UserProfile | null>(null);
-
-  const [loading, setLoading] =
-    useState(true);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchProfile = async () => {
       if (authLoading) return;
+
+      setLoading(true);
+      setProfile(null);
 
       if (!user) {
         setLoading(false);
@@ -43,35 +45,34 @@ export function useUserProfile() {
       }
 
       try {
-        const docRef = doc(
-          db,
-          "users",
-          user.uid
-        );
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
 
-        const docSnap =
-          await getDoc(docRef);
+        if (cancelled) return;
 
         if (docSnap.exists()) {
-          setProfile(
-            docSnap.data() as UserProfile
-          );
+          setProfile(docSnap.data() as UserProfile);
         } else {
           setProfile(null);
         }
       } catch (error) {
-        console.error(
-          "Failed to fetch profile:",
-          error
-        );
+        console.error("Failed to fetch profile:", error);
 
-        setProfile(null);
+        if (!cancelled) {
+          setProfile(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProfile();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, authLoading]);
 
   return {

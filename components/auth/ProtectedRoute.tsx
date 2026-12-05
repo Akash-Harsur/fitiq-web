@@ -1,7 +1,9 @@
+
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { reload } from "firebase/auth";
 
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -13,24 +15,53 @@ export default function ProtectedRoute({
   children,
 }: ProtectedRouteProps) {
   const router = useRouter();
-
   const { user, loading } = useAuth();
 
+  const [checking, setChecking] = useState(true);
+
   useEffect(() => {
-    if (loading) return;
+    let cancelled = false;
 
-    if (!user) {
-      router.replace("/auth");
-      return;
-    }
+    const verifyUser = async () => {
+      if (loading) return;
 
-    if (!user.emailVerified) {
-      router.replace("/auth/verify-email");
-      return;
-    }
-  }, [loading, user, router]);
+      setChecking(true);
 
-  if (loading) {
+      if (!user) {
+        router.replace("/auth");
+        return;
+      }
+
+      try {
+        // Fetch the latest user information from Firebase
+        await reload(user);
+
+        if (cancelled) return;
+
+        // Check the refreshed email verification status
+        if (!user.emailVerified) {
+          router.replace("/auth/verify-email");
+          return;
+        }
+
+        setChecking(false);
+      } catch (error) {
+        console.error("User verification failed:", error);
+
+        if (!cancelled) {
+          router.replace("/auth");
+        }
+      }
+    };
+
+    verifyUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, loading, router]);
+
+  if (loading || checking) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         Loading...
@@ -38,11 +69,7 @@ export default function ProtectedRoute({
     );
   }
 
-  if (!user) {
-    return null;
-  }
-
-  if (!user.emailVerified) {
+  if (!user || !user.emailVerified) {
     return null;
   }
 

@@ -1,5 +1,7 @@
+
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 
 export default function TermsPage() {
   return (
@@ -19,7 +21,7 @@ export default function TermsPage() {
             </h1>
 
             <p className="mt-4 text-sm text-gray-500">
-              Last updated: September 18, 2026
+              Last updated: December 5, 2026
             </p>
           </div>
 
@@ -73,7 +75,10 @@ export default function TermsPage() {
 
               <p className="mt-4">
                 By using FitVIQ, you confirm that you are legally permitted to
-                enter into these Terms of Service in your jurisdiction.
+                enter into these Terms of Service in your jurisdiction. If you
+                are under the age of 18, you may use FitVIQ only with the
+                involvement and consent of a parent or legal guardian, where
+                required by applicable law.
               </p>
             </section>
 
@@ -93,6 +98,12 @@ export default function TermsPage() {
                 You are responsible for activity that occurs through your
                 account. If you believe your account has been accessed without
                 authorization, please contact us.
+              </p>
+
+              <p className="mt-4">
+                You agree to provide accurate and up-to-date account
+                information and not to impersonate another person or create an
+                account using false information.
               </p>
             </section>
 
@@ -119,6 +130,13 @@ export default function TermsPage() {
                 starting a new exercise program, changing your diet, or making
                 significant changes to your physical activity.
               </p>
+
+              <p className="mt-4">
+                Individual results may vary depending on factors such as
+                consistency, lifestyle, nutrition, physical condition, and
+                other individual circumstances. FitVIQ does not guarantee
+                specific fitness or health results.
+              </p>
             </section>
 
             {/* 6 */}
@@ -137,6 +155,12 @@ export default function TermsPage() {
                 of breath, or other concerning symptoms and seek appropriate
                 professional assistance when necessary.
               </p>
+
+              <p className="mt-4">
+                You are responsible for assessing your own physical
+                capabilities and ensuring that any exercise or activity is
+                suitable for your circumstances.
+              </p>
             </section>
 
             {/* 7 */}
@@ -147,43 +171,128 @@ export default function TermsPage() {
 
               <p>
                 Certain FitVIQ features or programs may require a paid
-                subscription or purchase.
+                subscription or purchase. FitVIQ Pro is currently planned at
+                ₹1,499 per month.
               </p>
 
               <p className="mt-4">
-                Pricing, billing periods, trial periods, renewal terms, and
-                applicable payment conditions will be presented before
-                completing a purchase.
+                The applicable subscription price, billing period, trial
+                conditions, taxes, and payment terms will be displayed before
+                you confirm your subscription.
               </p>
 
               <p className="mt-4">
-                If you purchase a subscription, you agree to provide accurate
-                payment information and authorize the applicable charges.
+                By subscribing, you authorize the applicable payment provider
+                to process the payments associated with your subscription.
+                You must provide valid payment information and complete any
+                required payment authorization.
+              </p>
+
+              <p className="mt-4">
+                Subscription payments may be processed through third-party
+                payment providers. Your payment may also be subject to the
+                provider&apos;s applicable terms and conditions.
+              </p>
+
+              <p className="mt-4">
+                If applicable, taxes will be charged in accordance with
+                applicable laws and displayed during checkout.
               </p>
             </section>
 
             {/* 8 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                8. Free Trials
+                8. Free Trials and Automatic Renewal
               </h2>
 
               <p>
-                FitVIQ may offer promotional free trials from time to time. The
-                applicable trial duration and conditions will be displayed when
-                the offer is presented.
+                FitVIQ may offer a 3-day free trial for eligible new users.
+                The trial allows eligible users to access the applicable
+                subscription features during the trial period.
               </p>
 
               <p className="mt-4">
-                Trial availability may be limited and FitVIQ reserves the right
-                to modify or discontinue promotional offers.
+                To start a free trial, you may be required to provide a valid
+                payment method and authorize the applicable payment
+                instructions or recurring payment mandate.
+              </p>
+
+              <p className="mt-4">
+                Unless you cancel before the end of the 3-day trial period,
+                your subscription will automatically convert into a paid
+                subscription at ₹1,499 per month, and the applicable payment
+                will be charged using your authorized payment method.
+              </p>
+
+              <p className="mt-4">
+                The subscription will continue to renew automatically at the
+                applicable billing interval unless you cancel it before the
+                next renewal.
+              </p>
+
+              <p className="mt-4">
+                You can cancel your subscription before the trial ends to
+                prevent the first paid subscription charge. Cancellation
+                instructions will be made available through the applicable
+                account or subscription management process.
+              </p>
+
+              <p className="mt-4">
+                Each eligible account is entitled to one promotional free
+                trial only. Creating multiple accounts or attempting to
+                obtain additional trials through misuse may result in trial
+                ineligibility or account restrictions.
+              </p>
+
+              <p className="mt-4">
+                Trial offers may be modified, suspended, or discontinued by
+                FitVIQ, subject to applicable law and any offer already
+                accepted by a user.
               </p>
             </section>
 
             {/* 9 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                9. Acceptable Use
+                9. Cancellations and Refunds
+              </h2>
+
+              <p>
+                You may cancel your subscription to prevent future recurring
+                charges. Cancellation generally takes effect for future
+                billing periods and does not automatically refund payments
+                already processed.
+              </p>
+
+              <p className="mt-4">
+                If you cancel during your free trial before it ends, you will
+                not be charged for the next paid subscription period, subject
+                to the successful processing of your cancellation.
+              </p>
+
+              <p className="mt-4">
+                Refund requests will be reviewed on a case-by-case basis.
+                Approval of a refund will depend on the circumstances of the
+                request and applicable laws.
+              </p>
+
+              <p className="mt-4">
+                Nothing in this section limits any refund, cancellation, or
+                consumer rights that cannot legally be excluded under
+                applicable law.
+              </p>
+
+              <p className="mt-4">
+                For subscription cancellation or refund assistance, contact
+                us at support@fitviq.com.
+              </p>
+            </section>
+
+            {/* 10 */}
+            <section>
+              <h2 className="mb-3 text-2xl font-bold text-gray-900">
+                10. Acceptable Use
               </h2>
 
               <p>You agree not to:</p>
@@ -206,13 +315,21 @@ export default function TermsPage() {
                 <li>
                   Misuse another person&apos;s account or personal information.
                 </li>
+                <li>
+                  Attempt to bypass subscription restrictions or payment
+                  requirements.
+                </li>
+                <li>
+                  Use automated methods to access, scrape, or misuse the
+                  service without authorization.
+                </li>
               </ul>
             </section>
 
-            {/* 10 */}
+            {/* 11 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                10. Intellectual Property
+                11. Intellectual Property
               </h2>
 
               <p>
@@ -225,12 +342,18 @@ export default function TermsPage() {
                 You may use FitVIQ for your personal, non-commercial fitness
                 activities in accordance with these Terms.
               </p>
+
+              <p className="mt-4">
+                You may not copy, modify, distribute, sell, reproduce, or
+                commercially exploit FitVIQ materials without prior written
+                permission, except where permitted by applicable law.
+              </p>
             </section>
 
-            {/* 11 */}
+            {/* 12 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                11. User Content
+                12. User Content
               </h2>
 
               <p>
@@ -244,12 +367,19 @@ export default function TermsPage() {
                 personal information through FitVIQ unless you have appropriate
                 authorization.
               </p>
+
+              <p className="mt-4">
+                You retain your rights in content you submit. You grant FitVIQ
+                permission to use that content only as reasonably necessary
+                to operate, maintain, and provide the services, subject to
+                our Privacy Policy and applicable law.
+              </p>
             </section>
 
-            {/* 12 */}
+            {/* 13 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                12. Third-Party Services
+                13. Third-Party Services
               </h2>
 
               <p>
@@ -261,12 +391,19 @@ export default function TermsPage() {
                 Your use of third-party services may also be subject to the
                 applicable terms and privacy policies of those providers.
               </p>
+
+              <p className="mt-4">
+                FitVIQ is not responsible for the independent policies,
+                availability, or practices of third-party providers, subject
+                to any responsibilities that cannot be excluded under
+                applicable law.
+              </p>
             </section>
 
-            {/* 13 */}
+            {/* 14 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                13. Availability of the Service
+                14. Availability of the Service
               </h2>
 
               <p>
@@ -279,12 +416,17 @@ export default function TermsPage() {
                 We may modify, suspend, update, or discontinue features or
                 services when necessary.
               </p>
+
+              <p className="mt-4">
+                We will make reasonable efforts to communicate significant
+                service changes where appropriate.
+              </p>
             </section>
 
-            {/* 14 */}
+            {/* 15 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                14. Disclaimer of Warranties
+                15. Disclaimer of Warranties
               </h2>
 
               <p>
@@ -298,12 +440,17 @@ export default function TermsPage() {
                 calculations, or other content provided through FitVIQ will
                 produce a particular fitness, health, or performance result.
               </p>
+
+              <p className="mt-4">
+                We do not guarantee that the service will meet every user&apos;s
+                individual requirements or expectations.
+              </p>
             </section>
 
-            {/* 15 */}
+            {/* 16 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                15. Limitation of Liability
+                16. Limitation of Liability
               </h2>
 
               <p>
@@ -320,10 +467,10 @@ export default function TermsPage() {
               </p>
             </section>
 
-            {/* 16 */}
+            {/* 17 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                16. Account Suspension or Termination
+                17. Account Suspension or Termination
               </h2>
 
               <p>
@@ -333,14 +480,23 @@ export default function TermsPage() {
               </p>
 
               <p className="mt-4">
-                You may stop using FitVIQ at any time.
+                You may stop using FitVIQ at any time. Closing your account
+                does not automatically cancel an active subscription. You
+                should separately complete the subscription cancellation
+                process to prevent future recurring charges.
+              </p>
+
+              <p className="mt-4">
+                Any outstanding payment obligations and provisions that are
+                intended to continue after termination will remain subject
+                to these Terms and applicable law.
               </p>
             </section>
 
-            {/* 17 */}
+            {/* 18 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                17. Privacy
+                18. Privacy
               </h2>
 
               <p>
@@ -358,10 +514,10 @@ export default function TermsPage() {
               </p>
             </section>
 
-            {/* 18 */}
+            {/* 19 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                18. Changes to These Terms
+                19. Changes to These Terms
               </h2>
 
               <p>
@@ -377,27 +533,24 @@ export default function TermsPage() {
               </p>
             </section>
 
-            {/* 19 */}
-            <section>
-              <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                19. Governing Law
-              </h2>
-
-              <p>
-                These Terms will be governed by the applicable laws and
-                regulations of the jurisdiction in which FitVIQ operates,
-                subject to applicable consumer protection and other mandatory
-                legal requirements.
-              </p>
-            </section>
-
             {/* 20 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                20. Contact Us
+                20. Governing Law and Contact Us
               </h2>
 
               <p>
+                These Terms will be governed by the laws of India, subject
+                to applicable consumer protection and other mandatory legal
+                requirements.
+              </p>
+
+              <p className="mt-4">
+                Any disputes will be handled by the competent courts having
+                jurisdiction, subject to applicable law.
+              </p>
+
+              <p className="mt-4">
                 If you have questions about these Terms of Service, you can
                 contact FitVIQ through our Contact page.
               </p>
@@ -424,6 +577,7 @@ export default function TermsPage() {
           </div>
         </section>
       </main>
+      <Footer />
     </>
   );
 }

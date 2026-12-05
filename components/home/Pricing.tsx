@@ -127,6 +127,12 @@ export default function Pricing() {
                   Start 3-Day Free Trial →
                 </Link>
 
+                <p className="mt-5 max-w-2xl text-xs leading-5 text-gray-400">
+                  Your 3-day free trial requires payment method authorization.
+                  After the trial, your subscription renews at ₹1,499/month
+                  unless you cancel before the trial ends.
+                </p>
+
               </div>
 
             </div>
@@ -201,7 +207,7 @@ export default function Pricing() {
               </p>
 
               <p className="mt-1 text-xs text-gray-500">
-                No credit card required
+                Payment method required to start your trial
               </p>
 
             </div>
@@ -245,7 +251,7 @@ export default function Pricing() {
               </p>
 
               <p className="mt-1 text-xs text-gray-500">
-                100% safe & secure
+                Securely processed payments
               </p>
 
             </div>

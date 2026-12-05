@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -7,7 +8,11 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+
+import {
+  onIdTokenChanged,
+  User,
+} from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
 
@@ -16,10 +21,9 @@ type AuthContextType = {
   loading: boolean;
 };
 
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  loading: true,
-});
+const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
 
 type AuthProviderProps = {
   children: ReactNode;
@@ -32,10 +36,15 @@ export function AuthProvider({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
+    const unsubscribe = onIdTokenChanged(
       auth,
       (currentUser) => {
         setUser(currentUser);
+        setLoading(false);
+      },
+      (error) => {
+        console.error("Firebase authentication error:", error);
+        setUser(null);
         setLoading(false);
       }
     );
@@ -56,5 +65,13 @@ export function AuthProvider({
 }
 
 export function useAuth() {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error(
+      "useAuth must be used inside AuthProvider"
+    );
+  }
+
+  return context;
 }

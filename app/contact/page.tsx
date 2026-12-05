@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Footer from "@/components/layout/Footer";
 
 import {
     MessageCircle,
@@ -89,6 +90,7 @@ export default function ContactPage() {
     };
 
     return (
+        <>
         <main className="min-h-screen bg-white text-[#101828]">
 
             {/* ================= NAVBAR ================= */}
@@ -785,45 +787,9 @@ export default function ContactPage() {
 
             </section>
 
-            {/* ================= FOOTER ================= */}
-
-            <footer className="border-t border-gray-200 bg-white">
-
-                <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-8 py-10 text-sm text-gray-500 md:flex-row md:items-center md:justify-between lg:px-20">
-
-                    <p>
-                        © {new Date().getFullYear()} FitVIQ. All rights reserved.
-                    </p>
-
-                    <div className="flex gap-6">
-
-                        <Link
-                            href="/privacy"
-                            className="hover:text-black"
-                        >
-                            Privacy
-                        </Link>
-
-                        <Link
-                            href="/terms"
-                            className="hover:text-black"
-                        >
-                            Terms
-                        </Link>
-
-                        <Link
-                            href="/contact"
-                            className="hover:text-black"
-                        >
-                            Contact
-                        </Link>
-
-                    </div>
-
-                </div>
-
-            </footer>
-
         </main>
+
+        <Footer />
+        </>
     );
 }

@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
+
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -17,27 +19,46 @@ export default function OnboardingGuard({
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    if (loading) return;
+
+    let cancelled = false;
+
     const checkOnboarding = async () => {
-      if (loading) return;
-
       if (!user) {
+        router.replace("/auth");
         return;
       }
 
-      const userDoc = await getDoc(doc(db, "users", user.uid));
+      try {
+        const userDoc = await getDoc(
+          doc(db, "users", user.uid)
+        );
 
-      if (
-        !userDoc.exists() ||
-        !userDoc.data().onboardingCompleted
-      ) {
-        router.replace("/onboarding");
-        return;
+        if (cancelled) return;
+
+        if (
+          !userDoc.exists() ||
+          !userDoc.data().onboardingCompleted
+        ) {
+          router.replace("/onboarding");
+          return;
+        }
+
+        setChecking(false);
+      } catch (error) {
+        console.error("Onboarding check failed:", error);
+
+        if (!cancelled) {
+          router.replace("/onboarding");
+        }
       }
-
-      setChecking(false);
     };
 
     checkOnboarding();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, loading, router]);
 
   if (loading || checking) {
