@@ -1,8 +1,10 @@
+
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FirebaseError } from "firebase/app";
 
 import { auth } from "@/lib/firebase";
 import {
@@ -14,6 +16,7 @@ import {
 
 export default function SignupForm() {
   const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,8 +26,7 @@ export default function SignupForm() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] =
-    useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleSignup = async (
     e: React.FormEvent<HTMLFormElement>
@@ -32,10 +34,14 @@ export default function SignupForm() {
     e.preventDefault();
     setError("");
 
+    const cleanFirstName = firstName.trim();
+    const cleanLastName = lastName.trim();
+    const cleanEmail = email.trim();
+
     if (
-      !firstName ||
-      !lastName ||
-      !email ||
+      !cleanFirstName ||
+      !cleanLastName ||
+      !cleanEmail ||
       !password ||
       !confirmPassword
     ) {
@@ -51,15 +57,14 @@ export default function SignupForm() {
     try {
       setLoading(true);
 
-      const userCredential =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        cleanEmail,
+        password
+      );
 
       await updateProfile(userCredential.user, {
-        displayName: `${firstName} ${lastName}`,
+        displayName: `${cleanFirstName} ${cleanLastName}`,
       });
 
       await sendEmailVerification(userCredential.user);
@@ -74,46 +79,42 @@ export default function SignupForm() {
       setError("");
 
       router.push("/auth/verify-email");
+    } catch (error: unknown) {
+      console.error("SIGNUP ERROR:", error);
 
+      const authError =
+        error instanceof FirebaseError ? error : null;
 
+      switch (authError?.code) {
+        case "auth/email-already-in-use":
+          setError("An account with this email already exists.");
+          break;
 
-    } catch (error: any) {
-        switch (error.code) {
-          case "auth/email-already-in-use":
-            setError("An account with this email already exists.");
-            break;
+        case "auth/invalid-email":
+          setError("Please enter a valid email address.");
+          break;
 
-          case "auth/invalid-email":
-            setError("Please enter a valid email address.");
-            break;
+        case "auth/weak-password":
+          setError("Password must be at least 6 characters.");
+          break;
 
-          case "auth/weak-password":
-            setError("Password must be at least 6 characters.");
-            break;
-
-          default:
-            setError("Something went wrong. Please try again.");
-        }
-      } finally {
+        default:
+          setError("Something went wrong. Please try again.");
+      }
+    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form
-      onSubmit={handleSignup}
-      className="mt-8 space-y-4"
-    >
-
+    <form onSubmit={handleSignup} className="mt-8 space-y-4">
       <div className="grid grid-cols-2 gap-4">
-
         <input
           type="text"
           placeholder="First Name"
           value={firstName}
-          onChange={(e) =>
-            setFirstName(e.target.value)
-          }
+          onChange={(e) => setFirstName(e.target.value)}
+          autoComplete="given-name"
           className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
         />
 
@@ -121,49 +122,39 @@ export default function SignupForm() {
           type="text"
           placeholder="Last Name"
           value={lastName}
-          onChange={(e) =>
-            setLastName(e.target.value)
-          }
+          onChange={(e) => setLastName(e.target.value)}
+          autoComplete="family-name"
           className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
         />
-
       </div>
 
       <input
         type="email"
         placeholder="Email"
         value={email}
-        onChange={(e) =>
-          setEmail(e.target.value)
-        }
+        onChange={(e) => setEmail(e.target.value)}
+        autoComplete="email"
         className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
       />
-      <div className="relative">
 
+      <div className="relative">
         <input
           type={showPassword ? "text" : "password"}
           placeholder="Password"
           value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
           className="w-full rounded-xl border border-gray-300 px-4 py-3 pr-12 outline-none focus:border-black"
         />
 
         <button
           type="button"
-          onClick={() =>
-            setShowPassword(!showPassword)
-          }
+          onClick={() => setShowPassword(!showPassword)}
+          aria-label={showPassword ? "Hide password" : "Show password"}
           className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
         >
-          {showPassword ? (
-            <EyeOff size={20} />
-          ) : (
-            <Eye size={20} />
-          )}
+          {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>
-
       </div>
 
       <div className="relative">
@@ -172,6 +163,7 @@ export default function SignupForm() {
           placeholder="Confirm Password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          autoComplete="new-password"
           className="w-full rounded-xl border border-gray-300 px-4 py-3 pr-12 outline-none focus:border-black"
         />
 
@@ -179,6 +171,11 @@ export default function SignupForm() {
           type="button"
           onClick={() =>
             setShowConfirmPassword(!showConfirmPassword)
+          }
+          aria-label={
+            showConfirmPassword
+              ? "Hide confirm password"
+              : "Show confirm password"
           }
           className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
         >
@@ -189,6 +186,7 @@ export default function SignupForm() {
           )}
         </button>
       </div>
+
       {error && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
           {error}

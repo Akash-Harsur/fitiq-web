@@ -1,3 +1,4 @@
+
 import { Calendar, User, Users } from "lucide-react";
 
 import InputField from "./InputField";
@@ -6,14 +7,14 @@ import SectionTitle from "./SectionTitle";
 
 type PersonalStepProps = {
   fullName: string;
-  age: string;
+  dateOfBirth: string;
   gender: string;
   onChange: (field: string, value: string) => void;
 };
 
 export default function PersonalStep({
   fullName,
-  age,
+  dateOfBirth,
   gender,
   onChange,
 }: PersonalStepProps) {
@@ -36,13 +37,12 @@ export default function PersonalStep({
         />
 
         <InputField
-          label="Age"
+          label="Date of Birth"
           icon={Calendar}
-          type="number"
-          placeholder="Enter your age"
-          value={age}
+          type="date"
+          value={dateOfBirth}
           onChange={(e) =>
-            onChange("age", e.target.value)
+            onChange("dateOfBirth", e.target.value)
           }
         />
 

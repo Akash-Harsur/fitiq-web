@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { FirebaseError } from "firebase/app";
 import {
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -133,8 +134,9 @@ function SecurityContent() {
 
       setError("");
       setSuccess("Password changed successfully.");
-    } catch (error: any) {
-      const errorCode = error?.code;
+    } catch (error: unknown) {
+      const errorCode =
+        error instanceof FirebaseError ? error.code : "";
 
       switch (errorCode) {
         case "auth/wrong-password":

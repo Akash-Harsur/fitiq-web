@@ -1,3 +1,4 @@
+
 import { WorkoutDay } from "@/lib/workouts/types";
 
 interface ExerciseListProps {
@@ -10,7 +11,7 @@ export default function ExerciseList({
   return (
     <div className="rounded-3xl bg-white p-8 shadow-lg">
       <h2 className="mb-6 text-2xl font-bold">
-        Today's Exercises
+        Today&apos;s Exercises
       </h2>
 
       <div className="space-y-4">
@@ -30,10 +31,11 @@ export default function ExerciseList({
             </div>
 
             <span
-              className={`rounded-full px-3 py-1 text-sm font-medium ${exercise.notes === "compound"
+              className={`rounded-full px-3 py-1 text-sm font-medium ${
+                exercise.notes === "compound"
                   ? "bg-green-100 text-green-700"
                   : "bg-blue-100 text-blue-700"
-                }`}
+              }`}
             >
               {exercise.notes}
             </span>

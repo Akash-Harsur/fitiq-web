@@ -1,8 +1,11 @@
+
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
+import { FirebaseError } from "firebase/app";
 import {
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -29,10 +32,7 @@ export default function LoginForm() {
     try {
       const userDoc = await getDoc(doc(db, "users", uid));
 
-      if (
-        !userDoc.exists() ||
-        !userDoc.data()?.onboardingCompleted
-      ) {
+      if (!userDoc.exists() || !userDoc.data()?.onboardingCompleted) {
         router.push("/onboarding");
       } else {
         router.push("/dashboard");
@@ -62,12 +62,11 @@ export default function LoginForm() {
     try {
       setLoading(true);
 
-      const userCredential =
-        await signInWithEmailAndPassword(
-          auth,
-          cleanEmail,
-          password
-        );
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        cleanEmail,
+        password
+      );
 
       if (!userCredential.user.emailVerified) {
         await signOut(auth);
@@ -82,13 +81,14 @@ export default function LoginForm() {
       setEmail("");
       setPassword("");
 
-      await redirectAfterLogin(
-        userCredential.user.uid
-      );
-    } catch (error: any) {
+      await redirectAfterLogin(userCredential.user.uid);
+    } catch (error: unknown) {
       console.error("EMAIL LOGIN ERROR:", error);
 
-      switch (error?.code) {
+      const authError =
+        error instanceof FirebaseError ? error : null;
+
+      switch (authError?.code) {
         case "auth/user-not-found":
         case "auth/wrong-password":
         case "auth/invalid-credential":
@@ -117,8 +117,9 @@ export default function LoginForm() {
 
         default:
           setError(
-            error?.message ||
-              "Something went wrong. Please try again."
+            error instanceof Error
+              ? error.message
+              : "Something went wrong. Please try again."
           );
       }
     } finally {
@@ -139,31 +140,24 @@ export default function LoginForm() {
     try {
       setLoading(true);
 
-      await sendPasswordResetEmail(
-        auth,
-        cleanEmail
-      );
+      await sendPasswordResetEmail(auth, cleanEmail);
 
       setError(
         "Password reset email sent. Please check your Inbox and Spam/Junk folder."
       );
-    } catch (error: any) {
-      console.error(
-        "PASSWORD RESET ERROR:",
-        error
-      );
+    } catch (error: unknown) {
+      console.error("PASSWORD RESET ERROR:", error);
 
-      switch (error?.code) {
+      const authError =
+        error instanceof FirebaseError ? error : null;
+
+      switch (authError?.code) {
         case "auth/user-not-found":
-          setError(
-            "No account found with this email."
-          );
+          setError("No account found with this email.");
           break;
 
         case "auth/invalid-email":
-          setError(
-            "Please enter a valid email address."
-          );
+          setError("Please enter a valid email address.");
           break;
 
         case "auth/network-request-failed":
@@ -174,8 +168,9 @@ export default function LoginForm() {
 
         default:
           setError(
-            error?.message ||
-              "Failed to send reset email."
+            error instanceof Error
+              ? error.message
+              : "Failed to send reset email."
           );
       }
     } finally {
@@ -189,26 +184,19 @@ export default function LoginForm() {
     try {
       setLoading(true);
 
-      const result = await signInWithPopup(
-        auth,
-        googleProvider
-      );
+      const result = await signInWithPopup(auth, googleProvider);
 
-      await redirectAfterLogin(
-        result.user.uid
-      );
-    } catch (error: any) {
-      console.error(
-        "GOOGLE LOGIN ERROR:",
-        error
-      );
+      await redirectAfterLogin(result.user.uid);
+    } catch (error: unknown) {
+      console.error("GOOGLE LOGIN ERROR:", error);
 
-      switch (error?.code) {
+      const authError =
+        error instanceof FirebaseError ? error : null;
+
+      switch (authError?.code) {
         case "auth/popup-closed-by-user":
         case "auth/cancelled-popup-request":
-          setError(
-            "Google sign-in was cancelled."
-          );
+          setError("Google sign-in was cancelled.");
           break;
 
         case "auth/popup-blocked":
@@ -231,8 +219,9 @@ export default function LoginForm() {
 
         default:
           setError(
-            error?.message ||
-              "Google Sign-In failed."
+            error instanceof Error
+              ? error.message
+              : "Google Sign-In failed."
           );
       }
     } finally {
@@ -255,12 +244,8 @@ export default function LoginForm() {
   }
 
   return (
-    <form
-      onSubmit={handleLogin}
-      className="mt-8"
-    >
+    <form onSubmit={handleLogin} className="mt-8">
       {/* EMAIL */}
-
       <div className="mb-4">
         <label className="mb-2 block text-sm font-medium text-gray-700">
           Email
@@ -270,16 +255,13 @@ export default function LoginForm() {
           type="email"
           placeholder="Enter your email"
           value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
+          onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"
           className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-black"
         />
       </div>
 
       {/* PASSWORD */}
-
       <div>
         <label className="mb-2 block text-sm font-medium text-gray-700">
           Password
@@ -287,45 +269,26 @@ export default function LoginForm() {
 
         <div className="relative">
           <input
-            type={
-              showPassword
-                ? "text"
-                : "password"
-            }
+            type={showPassword ? "text" : "password"}
             placeholder="Enter your password"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             className="w-full rounded-xl border border-gray-300 px-4 py-3 pr-12 outline-none transition focus:border-black"
           />
 
           <button
             type="button"
-            onClick={() =>
-              setShowPassword(
-                !showPassword
-              )
-            }
+            onClick={() => setShowPassword(!showPassword)}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
-            aria-label={
-              showPassword
-                ? "Hide password"
-                : "Show password"
-            }
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            {showPassword ? (
-              <EyeOff size={20} />
-            ) : (
-              <Eye size={20} />
-            )}
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
       </div>
 
       {/* ERROR */}
-
       {error && (
         <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
           {error}
@@ -333,7 +296,6 @@ export default function LoginForm() {
       )}
 
       {/* FORGOT PASSWORD */}
-
       <div className="mt-3 flex justify-end">
         <button
           type="button"
@@ -346,31 +308,24 @@ export default function LoginForm() {
       </div>
 
       {/* SIGN IN */}
-
       <button
         type="submit"
         disabled={loading}
         className="mt-6 flex w-full items-center justify-center rounded-xl bg-black py-3 font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {loading
-          ? "Signing In..."
-          : "Sign In"}
+        {loading ? "Signing In..." : "Sign In"}
       </button>
 
       {/* DIVIDER */}
-
       <div className="my-6 flex items-center">
         <div className="h-px flex-1 bg-gray-300" />
 
-        <span className="px-4 text-sm text-gray-500">
-          OR
-        </span>
+        <span className="px-4 text-sm text-gray-500">OR</span>
 
         <div className="h-px flex-1 bg-gray-300" />
       </div>
 
       {/* PHONE OTP */}
-
       <button
         type="button"
         disabled={loading}
@@ -384,17 +339,18 @@ export default function LoginForm() {
       </button>
 
       {/* GOOGLE */}
-
       <button
         type="button"
         disabled={loading}
         onClick={handleGoogleLogin}
         className="mt-3 flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 py-3 font-semibold transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        <img
+        <Image
           src="https://www.svgrepo.com/show/475656/google-color.svg"
           alt="Google"
-          className="h-5 w-5"
+          width={20}
+          height={20}
+          unoptimized
         />
 
         Continue with Google

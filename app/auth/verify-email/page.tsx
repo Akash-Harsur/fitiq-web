@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -41,10 +42,7 @@ export default function VerifyEmailPage() {
       <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-8 shadow-xl">
         <div className="mb-8 flex justify-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-            <Mail
-              size={40}
-              className="text-green-600"
-            />
+            <Mail size={40} className="text-green-600" />
           </div>
         </div>
 
@@ -53,13 +51,13 @@ export default function VerifyEmailPage() {
         </h1>
 
         <p className="mt-5 text-center leading-7 text-gray-600">
-          We've sent a verification link to your email address.
+          We&apos;ve sent a verification link to your email address.
           <br />
           Please verify your email before signing in.
         </p>
 
         <p className="mt-3 text-center text-sm text-gray-500">
-          If you don't see the email, check your Inbox,
+          If you don&apos;t see the email, check your Inbox,
           Spam or Junk folder.
         </p>
 

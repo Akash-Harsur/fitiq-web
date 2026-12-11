@@ -1,8 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-
 import { useWorkout } from "@/contexts/WorkoutContext";
 
 type SetCardProps = {
@@ -31,120 +30,39 @@ export default function SetCard({
       result.setIndex === setIndex
   );
 
-  const [weight, setWeight] = useState(
-    existingResult?.weight?.toString() ?? ""
-  );
+  const weight = existingResult?.weight?.toString() ?? "";
 
-  const [reps, setReps] = useState(
+  const reps =
     existingResult?.reps?.toString() ??
-      targetReps.toString()
-  );
+    targetReps.toString();
 
-  /*
-   * Keep local inputs synchronized with
-   * the workout context.
-   */
+  const isCompleted = existingResult?.completed ?? false;
 
-  useEffect(() => {
-    if (existingResult) {
-      setWeight(
-        existingResult.weight?.toString() ?? ""
-      );
-
-      setReps(
-        existingResult.reps?.toString() ??
-          targetReps.toString()
-      );
-    }
-  }, [
-    existingResult?.weight,
-    existingResult?.reps,
-    targetReps,
-  ]);
-
-  const isCompleted =
-    existingResult?.completed ?? false;
-
-  /*
-   * Save weight to WorkoutContext.
-   */
-
-  function handleWeightChange(
-    value: string
-  ) {
-    setWeight(value);
-
+  function handleWeightChange(value: string) {
     const numericWeight =
-      value === ""
-        ? null
-        : Number(value);
+      value === "" ? null : Number(value);
 
-    updateSetResult(
-      exerciseId,
-      setIndex,
-      {
-        weight: numericWeight,
-      }
-    );
+    updateSetResult(exerciseId, setIndex, {
+      weight: numericWeight,
+    });
   }
 
-  /*
-   * Save reps to WorkoutContext.
-   */
-
-  function handleRepsChange(
-    value: string
-  ) {
-    setReps(value);
-
+  function handleRepsChange(value: string) {
     const numericReps =
-      value === ""
-        ? null
-        : Number(value);
+      value === "" ? null : Number(value);
 
-    updateSetResult(
-      exerciseId,
-      setIndex,
-      {
-        reps: numericReps,
-      }
-    );
+    updateSetResult(exerciseId, setIndex, {
+      reps: numericReps,
+    });
   }
-
-  /*
-   * Complete / uncomplete set.
-   */
 
   function handleComplete() {
     if (isCompleted) {
-      uncompleteSet(
-        exerciseId,
-        setIndex
-      );
-
+      uncompleteSet(exerciseId, setIndex);
       return;
     }
 
-    updateSetResult(
-      exerciseId,
-      setIndex,
-      {
-        weight:
-          weight === ""
-            ? null
-            : Number(weight),
-
-        reps:
-          reps === ""
-            ? null
-            : Number(reps),
-      }
-    );
-
-    completeSet(
-      exerciseId,
-      setIndex
-    );
+    completeSet(exerciseId, setIndex);
   }
 
   return (
@@ -155,12 +73,7 @@ export default function SetCard({
           : "border-zinc-200 bg-white"
       }`}
     >
-      {/* =========================
-          SET HEADER
-      ========================== */}
-
       <div className="flex items-center justify-between">
-
         <div>
           <p className="text-sm font-bold text-zinc-900">
             {label}
@@ -176,31 +89,22 @@ export default function SetCard({
             <Check size={17} />
           </div>
         )}
-
       </div>
 
-      {/* =========================
-          INPUTS
-      ========================== */}
-
       <div className="mt-4 grid grid-cols-2 gap-3">
-
         <div>
           <label className="mb-1.5 block text-xs font-medium text-zinc-500">
             Weight
           </label>
 
           <div className="relative">
-
             <input
               type="number"
               min="0"
               step="0.5"
               value={weight}
               onChange={(e) =>
-                handleWeightChange(
-                  e.target.value
-                )
+                handleWeightChange(e.target.value)
               }
               disabled={isCompleted}
               placeholder="0"
@@ -210,7 +114,6 @@ export default function SetCard({
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
               kg
             </span>
-
           </div>
         </div>
 
@@ -225,23 +128,14 @@ export default function SetCard({
             step="1"
             value={reps}
             onChange={(e) =>
-              handleRepsChange(
-                e.target.value
-              )
+              handleRepsChange(e.target.value)
             }
             disabled={isCompleted}
-            placeholder={String(
-              targetReps
-            )}
+            placeholder={String(targetReps)}
             className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-semibold text-zinc-900 outline-none transition focus:border-black disabled:bg-zinc-100 disabled:text-zinc-500"
           />
         </div>
-
       </div>
-
-      {/* =========================
-          COMPLETE BUTTON
-      ========================== */}
 
       <button
         type="button"
@@ -261,7 +155,6 @@ export default function SetCard({
           "Complete Set"
         )}
       </button>
-
     </div>
   );
 }

@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Ruler, Weight } from "lucide-react";
 
 import InputField from "./InputField";
@@ -19,133 +20,89 @@ export default function BodyStep({
   const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
   const [weightUnit, setWeightUnit] = useState<"kg" | "lbs">("kg");
 
-  const [feet, setFeet] = useState("");
-  const [inches, setInches] = useState("");
+  // Height is always stored in CM.
+  const totalInches = height ? Number(height) / 2.54 : 0;
 
-  // Convert saved CM value to feet + inches when needed
-  useEffect(() => {
-    if (heightUnit === "ft" && height) {
-      const totalInches = Number(height) / 2.54;
+  let feetValue = "";
+  let inchesValue = "";
 
-      const ft = Math.floor(totalInches / 12);
-      const inch = Math.round(totalInches - ft * 12);
+  if (height && Number.isFinite(totalInches)) {
+    let ft = Math.floor(totalInches / 12);
+    let inch = Math.round(totalInches - ft * 12);
 
-      setFeet(String(ft));
-      setInches(String(inch));
+    if (inch === 12) {
+      ft += 1;
+      inch = 0;
     }
-  }, [heightUnit]);
 
-  const handleHeightUnitChange = (
-    unit: "cm" | "ft"
-  ) => {
+    feetValue = String(ft);
+    inchesValue = String(inch);
+  }
+
+  // CM -> FT + INCH
+  const handleHeightUnitChange = (unit: "cm" | "ft") => {
     if (unit === heightUnit) return;
+    setHeightUnit(unit);
+  };
 
-    if (unit === "ft") {
-      // CM -> FT + INCH
-      if (height) {
-        const totalInches = Number(height) / 2.54;
-
-        const ft = Math.floor(totalInches / 12);
-        const inch = Math.round(
-          totalInches - ft * 12
-        );
-
-        setFeet(String(ft));
-        setInches(String(inch));
-      }
-
-      setHeightUnit("ft");
-      return;
-    }
-
-    // FT + INCH -> CM
-    const totalInches =
+  const updateHeightFromImperial = (
+    feet: string,
+    inches: string
+  ) => {
+    const total =
       Number(feet || 0) * 12 +
       Number(inches || 0);
 
-    if (totalInches > 0) {
-      const cm = totalInches * 2.54;
-
-      onChange(
-        "height",
-        cm.toFixed(1)
-      );
+    if (total > 0) {
+      onChange("height", (total * 2.54).toFixed(1));
+    } else {
+      onChange("height", "");
     }
-
-    setHeightUnit("cm");
   };
 
   const handleFeetChange = (value: string) => {
-    setFeet(value);
-
-    const totalInches =
-      Number(value || 0) * 12 +
-      Number(inches || 0);
-
-    if (totalInches > 0) {
-      onChange(
-        "height",
-        (totalInches * 2.54).toFixed(1)
-      );
-    } else {
-      onChange("height", "");
-    }
+    updateHeightFromImperial(value, inchesValue);
   };
 
   const handleInchesChange = (value: string) => {
-    setInches(value);
-
-    const totalInches =
-      Number(feet || 0) * 12 +
-      Number(value || 0);
-
-    if (totalInches > 0) {
-      onChange(
-        "height",
-        (totalInches * 2.54).toFixed(1)
-      );
-    } else {
-      onChange("height", "");
-    }
+    updateHeightFromImperial(feetValue, value);
   };
 
-  const handleWeightUnitChange = (
-    unit: "kg" | "lbs"
-  ) => {
+  // Weight is always stored in KG.
+  const handleWeightUnitChange = (unit: "kg" | "lbs") => {
     if (unit === weightUnit) return;
+    setWeightUnit(unit);
+  };
 
-    if (unit === "lbs") {
-      // KG -> LBS for display
-      if (weight) {
-        const lbs = Number(weight) * 2.20462;
+  const displayedWeight =
+    weight && Number.isFinite(Number(weight))
+      ? weightUnit === "kg"
+        ? weight
+        : (Number(weight) * 2.20462).toFixed(1)
+      : "";
 
-        onChange(
-          "weight",
-          lbs.toFixed(1)
-        );
-      }
-
-      setWeightUnit("lbs");
+  const handleWeightChange = (value: string) => {
+    if (!value) {
+      onChange("weight", "");
       return;
     }
 
-    // LBS -> KG
-    if (weight) {
-      const kg = Number(weight) / 2.20462;
-
-      onChange(
-        "weight",
-        kg.toFixed(1)
-      );
+    if (weightUnit === "kg") {
+      onChange("weight", value);
+      return;
     }
 
-    setWeightUnit("kg");
+    const kg = Number(value) / 2.20462;
+
+    onChange(
+      "weight",
+      Number.isFinite(kg) ? kg.toFixed(1) : ""
+    );
   };
 
   return (
     <div className="space-y-6">
-
-      {/* Height */}
+      {/* HEIGHT */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <label className="text-sm font-medium text-gray-700">
@@ -155,9 +112,7 @@ export default function BodyStep({
           <div className="flex overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
             <button
               type="button"
-              onClick={() =>
-                handleHeightUnitChange("cm")
-              }
+              onClick={() => handleHeightUnitChange("cm")}
               className={`px-3 py-1.5 text-xs font-medium transition ${
                 heightUnit === "cm"
                   ? "bg-black text-white"
@@ -169,9 +124,7 @@ export default function BodyStep({
 
             <button
               type="button"
-              onClick={() =>
-                handleHeightUnitChange("ft")
-              }
+              onClick={() => handleHeightUnitChange("ft")}
               className={`px-3 py-1.5 text-xs font-medium transition ${
                 heightUnit === "ft"
                   ? "bg-black text-white"
@@ -188,14 +141,9 @@ export default function BodyStep({
             label=""
             icon={Ruler}
             type="number"
-            placeholder="183"
+            placeholder=""
             value={height}
-            onChange={(e) =>
-              onChange(
-                "height",
-                e.target.value
-              )
-            }
+            onChange={(e) => onChange("height", e.target.value)}
           />
         ) : (
           <div className="grid grid-cols-2 gap-4">
@@ -203,26 +151,18 @@ export default function BodyStep({
               label=""
               icon={Ruler}
               type="number"
-              placeholder="6"
-              value={feet}
-              onChange={(e) =>
-                handleFeetChange(
-                  e.target.value
-                )
-              }
+              placeholder=""
+              value={feetValue}
+              onChange={(e) => handleFeetChange(e.target.value)}
             />
 
             <InputField
               label=""
               icon={Ruler}
               type="number"
-              placeholder="0"
-              value={inches}
-              onChange={(e) =>
-                handleInchesChange(
-                  e.target.value
-                )
-              }
+              placeholder=""
+              value={inchesValue}
+              onChange={(e) => handleInchesChange(e.target.value)}
             />
           </div>
         )}
@@ -234,7 +174,7 @@ export default function BodyStep({
         </p>
       </div>
 
-      {/* Weight */}
+      {/* WEIGHT */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <label className="text-sm font-medium text-gray-700">
@@ -244,9 +184,7 @@ export default function BodyStep({
           <div className="flex overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
             <button
               type="button"
-              onClick={() =>
-                handleWeightUnitChange("kg")
-              }
+              onClick={() => handleWeightUnitChange("kg")}
               className={`px-3 py-1.5 text-xs font-medium transition ${
                 weightUnit === "kg"
                   ? "bg-black text-white"
@@ -258,9 +196,7 @@ export default function BodyStep({
 
             <button
               type="button"
-              onClick={() =>
-                handleWeightUnitChange("lbs")
-              }
+              onClick={() => handleWeightUnitChange("lbs")}
               className={`px-3 py-1.5 text-xs font-medium transition ${
                 weightUnit === "lbs"
                   ? "bg-black text-white"
@@ -276,39 +212,9 @@ export default function BodyStep({
           label=""
           icon={Weight}
           type="number"
-          placeholder={
-            weightUnit === "kg"
-              ? "96"
-              : "212"
-          }
-          value={
-            weightUnit === "kg"
-              ? weight
-              : weight
-                ? (Number(weight) * 2.20462).toFixed(1)
-                : ""
-          }
-          onChange={(e) => {
-            const value = e.target.value;
-
-            if (weightUnit === "kg") {
-              onChange(
-                "weight",
-                value
-              );
-            } else {
-              const kg =
-                Number(value || 0) /
-                2.20462;
-
-              onChange(
-                "weight",
-                value
-                  ? kg.toFixed(1)
-                  : ""
-              );
-            }
-          }}
+          placeholder={weightUnit === "kg" ? "" : ""}
+          value={displayedWeight}
+          onChange={(e) => handleWeightChange(e.target.value)}
         />
 
         <p className="mt-2 text-xs text-gray-500">
@@ -317,7 +223,6 @@ export default function BodyStep({
             : "Weight in pounds"}
         </p>
       </div>
-
     </div>
   );
 }

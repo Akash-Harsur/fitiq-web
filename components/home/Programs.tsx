@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   Dumbbell,
@@ -13,11 +14,8 @@ export default function Programs() {
       className="scroll-mt-20 bg-white pt-12 pb-20"
     >
       <div className="mx-auto max-w-7xl px-8">
-
         {/* Heading */}
-
         <div className="text-center">
-
           <h2 className="text-5xl font-black text-black">
             Choose Your Goal
           </h2>
@@ -26,17 +24,12 @@ export default function Programs() {
             Structured training programs designed for every stage of your
             fitness journey.
           </p>
-
         </div>
 
         {/* Cards */}
-
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-
           {/* Muscle Gain */}
-
           <div className="flex flex-col rounded-3xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:border-black hover:shadow-xl">
-
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
               <Dumbbell size={22} />
             </div>
@@ -50,19 +43,16 @@ export default function Programs() {
               progressive overload.
             </p>
 
-            <a
+            <Link
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </a>
-
+            </Link>
           </div>
 
           {/* Fat Loss */}
-
           <div className="flex flex-col rounded-3xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:border-black hover:shadow-xl">
-
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
               <Flame size={22} />
             </div>
@@ -76,19 +66,16 @@ export default function Programs() {
               training methods.
             </p>
 
-            <a
+            <Link
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </a>
-
+            </Link>
           </div>
 
           {/* Body Recomposition */}
-
           <div className="flex flex-col rounded-3xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:border-black hover:shadow-xl">
-
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
               <Scale size={22} />
             </div>
@@ -102,19 +89,16 @@ export default function Programs() {
               and nutrition.
             </p>
 
-            <a
+            <Link
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </a>
-
+            </Link>
           </div>
 
           {/* Strength */}
-
           <div className="flex flex-col rounded-3xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:border-black hover:shadow-xl">
-
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
               <Zap size={22} />
             </div>
@@ -128,17 +112,14 @@ export default function Programs() {
               strength programming.
             </p>
 
-            <a
+            <Link
               href="/#pricing"
               className="mt-auto pt-4 font-semibold text-black transition hover:translate-x-1"
             >
               Get Started →
-            </a>
-
+            </Link>
           </div>
-
         </div>
-
       </div>
     </section>
   );

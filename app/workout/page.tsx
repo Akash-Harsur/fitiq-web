@@ -57,7 +57,6 @@ function WorkoutContent() {
     }
 
     if (!user) {
-      setLoading(false);
       return;
     }
 

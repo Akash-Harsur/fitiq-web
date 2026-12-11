@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import {
   doc,
@@ -28,7 +28,6 @@ import { db } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 
 import WorkoutProgramGuide from "@/components/profile/WorkoutProgramGuide";
-
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Sidebar from "@/components/dashboard/Sidebar";
 
@@ -38,15 +37,14 @@ import {
   Goal,
 } from "@/lib/workoutData";
 
-/*
- * =========================================
- * PROFILE TYPE
- * =========================================
- */
+/* =========================================
+   PROFILE TYPE
+========================================= */
 
 type UserProfile = {
   fullName: string;
-  age: number;
+  dateOfBirth?: string;
+  age?: number;
   gender: string;
 
   height: number;
@@ -61,38 +59,80 @@ type UserProfile = {
   onboardingCompleted: boolean;
 };
 
-/*
- * =========================================
- * FORM TYPE
- * =========================================
- */
+/* =========================================
+   FORM TYPE
+========================================= */
 
 type FormData = {
-  fullName: string;
-  age: string;
   gender: string;
-
   height: string;
   weight: string;
-
   goal: string;
   experience: string;
-
   trainingDays: number | null;
-
   selectedProgram: string;
 };
 
-/*
- * =========================================
- * COMPATIBLE PROGRAMS
- * =========================================
- *
- * Experience + Training Days are HARD
- * filters.
- *
- * Goal is used to PRIORITIZE programs.
- */
+/* =========================================
+   AGE CALCULATION
+========================================= */
+
+function calculateAge(dateOfBirth?: string): number | null {
+  if (!dateOfBirth) return null;
+
+  const parts = dateOfBirth.split("-");
+
+  if (parts.length !== 3) return null;
+
+  const [year, month, day] = parts.map(Number);
+
+  if (!year || !month || !day) return null;
+
+  const birthDate = new Date(year, month - 1, day);
+
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    return null;
+  }
+
+  const today = new Date();
+
+  let age = today.getFullYear() - year;
+
+  const birthdayNotReached =
+    today.getMonth() < month - 1 ||
+    (today.getMonth() === month - 1 &&
+      today.getDate() < day);
+
+  if (birthdayNotReached) {
+    age--;
+  }
+
+  return age >= 0 ? age : null;
+}
+
+/* =========================================
+   DATE DISPLAY
+========================================= */
+
+function formatDateOfBirth(dateOfBirth?: string) {
+  if (!dateOfBirth) return "DOB not available";
+
+  const [year, month, day] = dateOfBirth.split("-");
+
+  if (!year || !month || !day) {
+    return "DOB not available";
+  }
+
+  return `${day}/${month}/${year}`;
+}
+
+/* =========================================
+   COMPATIBLE PROGRAMS
+========================================= */
 
 function getCompatiblePrograms(
   experience: string,
@@ -103,68 +143,40 @@ function getCompatiblePrograms(
     return [];
   }
 
-  const compatiblePrograms =
-    workoutPrograms.filter((program) => {
-      const experienceMatch =
-        program.levels.includes(
-          experience as Experience
-        );
-
-      const trainingDaysMatch =
-        program.frequency.includes(
-          trainingDays
-        );
-
-      return (
-        experienceMatch &&
-        trainingDaysMatch
-      );
-    });
-
-  /*
-   * Goal-matching programs first.
-   */
-
-  const recommendedPrograms =
-    compatiblePrograms.filter((program) =>
-      program.goals.includes(
-        goal as Goal
-      )
+  const compatiblePrograms = workoutPrograms.filter((program) => {
+    const experienceMatch = program.levels.includes(
+      experience as Experience
     );
 
-  /*
-   * Other compatible programs.
-   */
-
-  const otherPrograms =
-    compatiblePrograms.filter(
-      (program) =>
-        !program.goals.includes(
-          goal as Goal
-        )
+    const trainingDaysMatch = program.frequency.includes(
+      trainingDays
     );
 
-  return [
-    ...recommendedPrograms,
-    ...otherPrograms,
-  ];
+    return experienceMatch && trainingDaysMatch;
+  });
+
+  const recommendedPrograms = compatiblePrograms.filter((program) =>
+    program.goals.includes(goal as Goal)
+  );
+
+  const otherPrograms = compatiblePrograms.filter(
+    (program) => !program.goals.includes(goal as Goal)
+  );
+
+  return [...recommendedPrograms, ...otherPrograms];
 }
 
-/*
- * =========================================
- * DISPLAY HELPERS
- * =========================================
- */
+/* =========================================
+   DISPLAY HELPERS
+========================================= */
 
 function formatGoal(value: string) {
   const labels: Record<string, string> = {
     "muscle-gain": "Muscle Gain",
     "fat-loss": "Fat Loss",
-    "body-recomposition":
-      "Body Recomposition",
+    "body-recomposition": "Body Recomposition",
     strength: "Strength",
-    "general-fitness":
-      "General Fitness",
+    "general-fitness": "General Fitness",
   };
 
   return labels[value] ?? value;
@@ -183,17 +195,12 @@ function formatExperience(value: string) {
 function formatGender(value: string) {
   if (!value) return "-";
 
-  return (
-    value.charAt(0).toUpperCase() +
-    value.slice(1)
-  );
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/*
- * =========================================
- * PROFILE ITEM
- * =========================================
- */
+/* =========================================
+   PROFILE ITEM
+========================================= */
 
 interface ProfileItemProps {
   icon: React.ReactNode;
@@ -225,20 +232,16 @@ function ProfileItem({
   );
 }
 
-/*
- * =========================================
- * EDIT INPUT
- * =========================================
- */
+/* =========================================
+   EDIT INPUT
+========================================= */
 
 interface EditInputProps {
   icon: React.ReactNode;
   label: string;
   value: string;
   type?: string;
-  onChange: (
-    value: string
-  ) => void;
+  onChange: (value: string) => void;
 }
 
 function EditInput({
@@ -262,9 +265,7 @@ function EditInput({
         <input
           type={type}
           value={value}
-          onChange={(event) =>
-            onChange(event.target.value)
-          }
+          onChange={(event) => onChange(event.target.value)}
           className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-12 pr-4 text-sm font-medium text-zinc-900 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
         />
       </div>
@@ -272,11 +273,9 @@ function EditInput({
   );
 }
 
-/*
- * =========================================
- * EDIT SELECT
- * =========================================
- */
+/* =========================================
+   EDIT SELECT
+========================================= */
 
 interface EditSelectProps {
   icon: React.ReactNode;
@@ -286,9 +285,7 @@ interface EditSelectProps {
     value: string;
     label: string;
   }[];
-  onChange: (
-    value: string
-  ) => void;
+  onChange: (value: string) => void;
   disabled?: boolean;
 }
 
@@ -314,24 +311,17 @@ function EditSelect({
         <select
           value={value}
           disabled={disabled}
-          onChange={(event) =>
-            onChange(event.target.value)
-          }
+          onChange={(event) => onChange(event.target.value)}
           className={`w-full appearance-none rounded-xl border border-zinc-200 bg-white py-3 pl-12 pr-4 text-sm font-medium text-zinc-900 outline-none transition focus:border-black focus:ring-1 focus:ring-black ${
             disabled
               ? "cursor-not-allowed bg-zinc-100 text-zinc-400"
               : ""
           }`}
         >
-          <option value="">
-            Select {label}
-          </option>
+          <option value="">Select {label}</option>
 
           {options.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-            >
+            <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
@@ -341,55 +331,33 @@ function EditSelect({
   );
 }
 
-/*
- * =========================================
- * PROFILE PAGE
- * =========================================
- */
+/* =========================================
+   PROFILE PAGE
+========================================= */
 
 export default function ProfilePage() {
-  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
 
-  const { user, loading: authLoading } =
-    useAuth();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
 
-  const [profile, setProfile] =
-    useState<UserProfile | null>(null);
+  const [formData, setFormData] = useState<FormData>({
+    gender: "",
+    height: "",
+    weight: "",
+    goal: "",
+    experience: "",
+    trainingDays: null,
+    selectedProgram: "",
+  });
 
-  const [formData, setFormData] =
-    useState<FormData>({
-      fullName: "",
-      age: "",
-      gender: "",
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-      height: "",
-      weight: "",
-
-      goal: "",
-      experience: "",
-
-      trainingDays: null,
-
-      selectedProgram: "",
-    });
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [saving, setSaving] =
-    useState(false);
-
-  const [editing, setEditing] =
-    useState(false);
-
-  const [saved, setSaved] =
-    useState(false);
-
-  /*
-   * =========================================
-   * LOAD PROFILE
-   * =========================================
-   */
+  /* =========================================
+     LOAD PROFILE
+  ========================================= */
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -401,61 +369,26 @@ export default function ProfilePage() {
       }
 
       try {
-        const profileRef = doc(
-          db,
-          "users",
-          user.uid
-        );
-
-        const profileSnap =
-          await getDoc(profileRef);
+        const profileRef = doc(db, "users", user.uid);
+        const profileSnap = await getDoc(profileRef);
 
         if (profileSnap.exists()) {
-          const data =
-            profileSnap.data() as UserProfile;
+          const data = profileSnap.data() as UserProfile;
 
           setProfile(data);
 
           setFormData({
-            fullName:
-              data.fullName ?? "",
-
-            age:
-              data.age
-                ? String(data.age)
-                : "",
-
-            gender:
-              data.gender ?? "",
-
-            height:
-              data.height
-                ? String(data.height)
-                : "",
-
-            weight:
-              data.weight
-                ? String(data.weight)
-                : "",
-
-            goal:
-              data.goal ?? "",
-
-            experience:
-              data.experience ?? "",
-
-            trainingDays:
-              data.trainingDays ?? null,
-
-            selectedProgram:
-              data.selectedProgram ?? "",
+            gender: data.gender ?? "",
+            height: data.height ? String(data.height) : "",
+            weight: data.weight ? String(data.weight) : "",
+            goal: data.goal ?? "",
+            experience: data.experience ?? "",
+            trainingDays: data.trainingDays ?? null,
+            selectedProgram: data.selectedProgram ?? "",
           });
         }
       } catch (error) {
-        console.error(
-          "Failed to load profile:",
-          error
-        );
+        console.error("Failed to load profile:", error);
       } finally {
         setLoading(false);
       }
@@ -464,30 +397,31 @@ export default function ProfilePage() {
     loadProfile();
   }, [user, authLoading]);
 
-  /*
-   * =========================================
-   * COMPATIBLE PROGRAMS
-   * =========================================
-   */
+  /* =========================================
+     CALCULATED AGE
+  ========================================= */
 
-  const compatiblePrograms =
-    useMemo(() => {
-      return getCompatiblePrograms(
-        formData.experience,
-        formData.trainingDays ?? 0,
-        formData.goal
-      );
-    }, [
+  const calculatedAge = calculateAge(profile?.dateOfBirth);
+
+  /* =========================================
+     COMPATIBLE PROGRAMS
+  ========================================= */
+
+  const compatiblePrograms = useMemo(() => {
+    return getCompatiblePrograms(
       formData.experience,
-      formData.trainingDays,
-      formData.goal,
-    ]);
+      formData.trainingDays ?? 0,
+      formData.goal
+    );
+  }, [
+    formData.experience,
+    formData.trainingDays,
+    formData.goal,
+  ]);
 
-  /*
-   * =========================================
-   * HANDLE CHANGE
-   * =========================================
-   */
+  /* =========================================
+     HANDLE CHANGE
+  ========================================= */
 
   function handleChange(
     field: keyof FormData,
@@ -499,55 +433,23 @@ export default function ProfilePage() {
         [field]: value,
       };
 
-      /*
-       * When experience / training days /
-       * goal changes, validate the selected
-       * workout program again.
-       */
-
       if (
         field === "experience" ||
         field === "trainingDays" ||
         field === "goal"
       ) {
-        const newExperience =
-          String(
-            updated.experience
-          );
+        const programs = getCompatiblePrograms(
+          String(updated.experience),
+          Number(updated.trainingDays),
+          String(updated.goal)
+        );
 
-        const newTrainingDays =
-          Number(
-            updated.trainingDays
-          );
+        const currentProgramStillValid = programs.some(
+          (program) => program.id === previous.selectedProgram
+        );
 
-        const newGoal =
-          String(updated.goal);
-
-        const programs =
-          getCompatiblePrograms(
-            newExperience,
-            newTrainingDays,
-            newGoal
-          );
-
-        const currentProgramStillValid =
-          programs.some(
-            (program) =>
-              program.id ===
-              previous.selectedProgram
-          );
-
-        /*
-         * If the existing program is no
-         * longer compatible, automatically
-         * select the first compatible program.
-         */
-
-        if (
-          !currentProgramStillValid
-        ) {
-          updated.selectedProgram =
-            programs[0]?.id ?? "";
+        if (!currentProgramStillValid) {
+          updated.selectedProgram = programs[0]?.id ?? "";
         }
       }
 
@@ -557,18 +459,14 @@ export default function ProfilePage() {
     setSaved(false);
   }
 
-  /*
-   * =========================================
-   * SAVE PROFILE
-   * =========================================
-   */
+  /* =========================================
+     SAVE PROFILE
+  ========================================= */
 
   const handleSave = async () => {
     if (!user) return;
 
     if (
-      !formData.fullName.trim() ||
-      !formData.age ||
       !formData.height ||
       !formData.weight ||
       !formData.gender ||
@@ -584,133 +482,70 @@ export default function ProfilePage() {
       setSaving(true);
 
       const updatedProfile = {
-        fullName:
-          formData.fullName.trim(),
-
-        age: Number(formData.age),
-
-        gender:
-          formData.gender,
-
-        height:
-          Number(formData.height),
-
-        weight:
-          Number(formData.weight),
-
-        goal:
-          formData.goal,
-
-        experience:
-          formData.experience,
-
-        trainingDays:
-          Number(
-            formData.trainingDays
-          ),
-
-        selectedProgram:
-          formData.selectedProgram,
-
-        onboardingCompleted:
-          true,
-
-        updatedAt:
-          serverTimestamp(),
+        gender: formData.gender,
+        height: Number(formData.height),
+        weight: Number(formData.weight),
+        goal: formData.goal,
+        experience: formData.experience,
+        trainingDays: Number(formData.trainingDays),
+        selectedProgram: formData.selectedProgram,
+        onboardingCompleted: true,
+        updatedAt: serverTimestamp(),
       };
 
       await setDoc(
         doc(db, "users", user.uid),
         updatedProfile,
-        {
-          merge: true,
-        }
+        { merge: true }
       );
 
-      setProfile((previous) => ({
-        ...(previous as UserProfile),
-        ...updatedProfile,
-        updatedAt: undefined,
-      }));
+      setProfile((previous) => {
+        if (!previous) return previous;
+
+        return {
+          ...previous,
+          ...updatedProfile,
+        };
+      });
 
       setSaved(true);
       setEditing(false);
-
-      /*
-       * Reload dashboard so the new
-       * workout schedule is picked up.
-       */
 
       setTimeout(() => {
         setSaved(false);
       }, 3000);
     } catch (error) {
-      console.error(
-        "Failed to save profile:",
-        error
-      );
+      console.error("Failed to save profile:", error);
     } finally {
       setSaving(false);
     }
   };
 
-  /*
-   * =========================================
-   * CANCEL EDIT
-   * =========================================
-   */
+  /* =========================================
+     CANCEL EDIT
+  ========================================= */
 
   const handleCancel = () => {
     if (!profile) return;
 
     setFormData({
-      fullName:
-        profile.fullName ?? "",
-
-      age:
-        profile.age
-          ? String(profile.age)
-          : "",
-
-      gender:
-        profile.gender ?? "",
-
-      height:
-        profile.height
-          ? String(profile.height)
-          : "",
-
-      weight:
-        profile.weight
-          ? String(profile.weight)
-          : "",
-
-      goal:
-        profile.goal ?? "",
-
-      experience:
-        profile.experience ?? "",
-
-      trainingDays:
-        profile.trainingDays ?? null,
-
-      selectedProgram:
-        profile.selectedProgram ?? "",
+      gender: profile.gender ?? "",
+      height: profile.height ? String(profile.height) : "",
+      weight: profile.weight ? String(profile.weight) : "",
+      goal: profile.goal ?? "",
+      experience: profile.experience ?? "",
+      trainingDays: profile.trainingDays ?? null,
+      selectedProgram: profile.selectedProgram ?? "",
     });
 
     setEditing(false);
   };
 
-  /*
-   * =========================================
-   * LOADING
-   * =========================================
-   */
+  /* =========================================
+     LOADING
+  ========================================= */
 
-  if (
-    authLoading ||
-    loading
-  ) {
+  if (authLoading || loading) {
     return (
       <ProtectedRoute>
         <div className="flex min-h-screen items-center justify-center bg-zinc-50">
@@ -722,24 +557,17 @@ export default function ProfilePage() {
     );
   }
 
-  /*
-   * =========================================
-   * PROGRAM NAME
-   * =========================================
-   */
+  /* =========================================
+     SELECTED PROGRAM
+  ========================================= */
 
-  const selectedProgram =
-    workoutPrograms.find(
-      (program) =>
-        program.id ===
-        formData.selectedProgram
-    );
+  const selectedProgram = workoutPrograms.find(
+    (program) => program.id === formData.selectedProgram
+  );
 
-  /*
-   * =========================================
-   * VIEW
-   * =========================================
-   */
+  /* =========================================
+     VIEW
+  ========================================= */
 
   return (
     <ProtectedRoute>
@@ -747,15 +575,11 @@ export default function ProfilePage() {
         <Sidebar />
 
         <main className="flex-1 p-4 md:p-8">
-
           <div className="mx-auto max-w-6xl space-y-6">
 
-            {/* =================================
-                HEADER
-            ================================= */}
+            {/* HEADER */}
 
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400">
                   FITNESS PROFILE
@@ -766,17 +590,14 @@ export default function ProfilePage() {
                 </h1>
 
                 <p className="mt-2 text-sm text-zinc-500">
-                  Manage your personal details
-                  and training preferences.
+                  Manage your personal details and training preferences.
                 </p>
               </div>
 
               {!editing ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    setEditing(true)
-                  }
+                  onClick={() => setEditing(true)}
                   className="flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
                 >
                   <Pencil size={17} />
@@ -784,12 +605,9 @@ export default function ProfilePage() {
                 </button>
               ) : (
                 <div className="flex gap-3">
-
                   <button
                     type="button"
-                    onClick={
-                      handleCancel
-                    }
+                    onClick={handleCancel}
                     disabled={saving}
                     className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50"
                   >
@@ -799,27 +617,18 @@ export default function ProfilePage() {
 
                   <button
                     type="button"
-                    onClick={
-                      handleSave
-                    }
+                    onClick={handleSave}
                     disabled={saving}
                     className="flex items-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Save size={17} />
-
-                    {saving
-                      ? "Saving..."
-                      : "Save Changes"}
+                    {saving ? "Saving..." : "Save Changes"}
                   </button>
-
                 </div>
               )}
-
             </div>
 
-            {/* =================================
-                SAVED MESSAGE
-            ================================= */}
+            {/* SAVED MESSAGE */}
 
             {saved && (
               <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm font-medium text-zinc-700 shadow-sm">
@@ -827,12 +636,9 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {/* =================================
-                PERSONAL INFORMATION
-            ================================= */}
+            {/* PERSONAL INFORMATION */}
 
             <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm md:p-8">
-
               <div className="mb-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400">
                   PERSONAL INFORMATION
@@ -843,184 +649,104 @@ export default function ProfilePage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-zinc-500">
-                  Basic information used to
-                  personalize FitVIQ.
+                  Basic information used to personalize FitVIQ.
                 </p>
               </div>
 
-              {!editing ? (
-                <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
+                <ProfileItem
+                  icon={<User size={18} />}
+                  label="Full Name"
+                  value={profile?.fullName ?? "-"}
+                />
 
-                  <ProfileItem
-                    icon={
-                      <User size={18} />
-                    }
-                    label="Full Name"
-                    value={
-                      formData.fullName
-                    }
-                  />
+                <ProfileItem
+                  icon={<CalendarDays size={18} />}
+                  label="Date of Birth"
+                  value={formatDateOfBirth(profile?.dateOfBirth)}
+                />
 
-                  <ProfileItem
-                    icon={
-                      <CalendarDays
-                        size={18}
-                      />
-                    }
-                    label="Age"
-                    value={
-                      formData.age
-                        ? `${formData.age} years`
-                        : "-"
-                    }
-                  />
+                <ProfileItem
+                  icon={<CalendarDays size={18} />}
+                  label="Age"
+                  value={
+                    calculatedAge !== null
+                      ? `${calculatedAge} years`
+                      : "DOB not available"
+                  }
+                />
 
-                  <ProfileItem
-                    icon={
-                      <Users size={18} />
-                    }
-                    label="Gender"
-                    value={formatGender(
-                      formData.gender
-                    )}
-                  />
+                {!editing ? (
+                  <>
+                    <ProfileItem
+                      icon={<Users size={18} />}
+                      label="Gender"
+                      value={formatGender(formData.gender)}
+                    />
 
-                  <ProfileItem
-                    icon={
-                      <Ruler size={18} />
-                    }
-                    label="Height"
-                    value={
-                      formData.height
-                        ? `${formData.height} cm`
-                        : "-"
-                    }
-                  />
+                    <ProfileItem
+                      icon={<Ruler size={18} />}
+                      label="Height"
+                      value={
+                        formData.height
+                          ? `${formData.height} cm`
+                          : "-"
+                      }
+                    />
 
-                  <ProfileItem
-                    icon={
-                      <Weight size={18} />
-                    }
-                    label="Weight"
-                    value={
-                      formData.weight
-                        ? `${formData.weight} kg`
-                        : "-"
-                    }
-                  />
+                    <ProfileItem
+                      icon={<Weight size={18} />}
+                      label="Weight"
+                      value={
+                        formData.weight
+                          ? `${formData.weight} kg`
+                          : "-"
+                      }
+                    />
+                  </>
+                ) : (
+                  <>
+                    <EditSelect
+                      icon={<Users size={18} />}
+                      label="Gender"
+                      value={formData.gender}
+                      onChange={(value) =>
+                        handleChange("gender", value)
+                      }
+                      options={[
+                        { value: "male", label: "Male" },
+                        { value: "female", label: "Female" },
+                        { value: "other", label: "Other" },
+                      ]}
+                    />
 
-                </div>
-              ) : (
-                <div className="grid gap-5 md:grid-cols-2">
+                    <EditInput
+                      icon={<Ruler size={18} />}
+                      label="Height (cm)"
+                      type="number"
+                      value={formData.height}
+                      onChange={(value) =>
+                        handleChange("height", value)
+                      }
+                    />
 
-                  <EditInput
-                    icon={
-                      <User size={18} />
-                    }
-                    label="Full Name"
-                    value={
-                      formData.fullName
-                    }
-                    onChange={(value) =>
-                      handleChange(
-                        "fullName",
-                        value
-                      )
-                    }
-                  />
-
-                  <EditInput
-                    icon={
-                      <CalendarDays
-                        size={18}
-                      />
-                    }
-                    label="Age"
-                    type="number"
-                    value={formData.age}
-                    onChange={(value) =>
-                      handleChange(
-                        "age",
-                        value
-                      )
-                    }
-                  />
-
-                  <EditSelect
-                    icon={
-                      <Users size={18} />
-                    }
-                    label="Gender"
-                    value={
-                      formData.gender
-                    }
-                    onChange={(value) =>
-                      handleChange(
-                        "gender",
-                        value
-                      )
-                    }
-                    options={[
-                      {
-                        value: "male",
-                        label: "Male",
-                      },
-                      {
-                        value: "female",
-                        label: "Female",
-                      },
-                      {
-                        value: "other",
-                        label: "Other",
-                      },
-                    ]}
-                  />
-
-                  <EditInput
-                    icon={
-                      <Ruler size={18} />
-                    }
-                    label="Height (cm)"
-                    type="number"
-                    value={
-                      formData.height
-                    }
-                    onChange={(value) =>
-                      handleChange(
-                        "height",
-                        value
-                      )
-                    }
-                  />
-
-                  <EditInput
-                    icon={
-                      <Weight size={18} />
-                    }
-                    label="Weight (kg)"
-                    type="number"
-                    value={
-                      formData.weight
-                    }
-                    onChange={(value) =>
-                      handleChange(
-                        "weight",
-                        value
-                      )
-                    }
-                  />
-
-                </div>
-              )}
-
+                    <EditInput
+                      icon={<Weight size={18} />}
+                      label="Weight (kg)"
+                      type="number"
+                      value={formData.weight}
+                      onChange={(value) =>
+                        handleChange("weight", value)
+                      }
+                    />
+                  </>
+                )}
+              </div>
             </section>
 
-            {/* =================================
-                TRAINING PREFERENCES
-            ================================= */}
+            {/* TRAINING PREFERENCES */}
 
             <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm md:p-8">
-
               <div className="mb-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400">
                   FITNESS PROFILE
@@ -1031,40 +757,26 @@ export default function ProfilePage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-zinc-500">
-                  Your current fitness goals
-                  and training setup.
+                  Your current fitness goals and training setup.
                 </p>
               </div>
 
               {!editing ? (
                 <div className="grid gap-4 md:grid-cols-2">
-
                   <ProfileItem
-                    icon={
-                      <Target size={18} />
-                    }
+                    icon={<Target size={18} />}
                     label="Goal"
-                    value={formatGoal(
-                      formData.goal
-                    )}
+                    value={formatGoal(formData.goal)}
                   />
 
                   <ProfileItem
-                    icon={
-                      <Trophy size={18} />
-                    }
+                    icon={<Trophy size={18} />}
                     label="Experience"
-                    value={formatExperience(
-                      formData.experience
-                    )}
+                    value={formatExperience(formData.experience)}
                   />
 
                   <ProfileItem
-                    icon={
-                      <CalendarDays
-                        size={18}
-                      />
-                    }
+                    icon={<CalendarDays size={18} />}
                     label="Training Days"
                     value={
                       formData.trainingDays
@@ -1074,16 +786,13 @@ export default function ProfilePage() {
                   />
 
                   <ProfileItem
-                    icon={
-                      <Dumbbell size={18} />
-                    }
+                    icon={<Dumbbell size={18} />}
                     label="Workout Program"
                     value={
                       selectedProgram?.name ??
                       formData.selectedProgram
                     }
                   />
-
                 </div>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2">
@@ -1091,43 +800,28 @@ export default function ProfilePage() {
                   {/* GOAL */}
 
                   <EditSelect
-                    icon={
-                      <Target size={18} />
-                    }
+                    icon={<Target size={18} />}
                     label="Goal"
-                    value={
-                      formData.goal
-                    }
+                    value={formData.goal}
                     onChange={(value) =>
-                      handleChange(
-                        "goal",
-                        value
-                      )
+                      handleChange("goal", value)
                     }
                     options={[
                       {
-                        value:
-                          "muscle-gain",
-                        label:
-                          "Muscle Gain",
+                        value: "muscle-gain",
+                        label: "Muscle Gain",
                       },
                       {
-                        value:
-                          "fat-loss",
-                        label:
-                          "Fat Loss",
+                        value: "fat-loss",
+                        label: "Fat Loss",
                       },
                       {
-                        value:
-                          "body-recomposition",
-                        label:
-                          "Body Recomposition",
+                        value: "body-recomposition",
+                        label: "Body Recomposition",
                       },
                       {
-                        value:
-                          "strength",
-                        label:
-                          "Strength",
+                        value: "strength",
+                        label: "Strength",
                       },
                     ]}
                   />
@@ -1135,37 +829,24 @@ export default function ProfilePage() {
                   {/* EXPERIENCE */}
 
                   <EditSelect
-                    icon={
-                      <Trophy size={18} />
-                    }
+                    icon={<Trophy size={18} />}
                     label="Experience"
-                    value={
-                      formData.experience
-                    }
+                    value={formData.experience}
                     onChange={(value) =>
-                      handleChange(
-                        "experience",
-                        value
-                      )
+                      handleChange("experience", value)
                     }
                     options={[
                       {
-                        value:
-                          "beginner",
-                        label:
-                          "Beginner",
+                        value: "beginner",
+                        label: "Beginner",
                       },
                       {
-                        value:
-                          "intermediate",
-                        label:
-                          "Intermediate",
+                        value: "intermediate",
+                        label: "Intermediate",
                       },
                       {
-                        value:
-                          "advanced",
-                        label:
-                          "Advanced",
+                        value: "advanced",
+                        label: "Advanced",
                       },
                     ]}
                   />
@@ -1173,104 +854,58 @@ export default function ProfilePage() {
                   {/* TRAINING DAYS */}
 
                   <EditSelect
-                    icon={
-                      <CalendarDays
-                        size={18}
-                      />
-                    }
+                    icon={<CalendarDays size={18} />}
                     label="Training Days"
                     value={
                       formData.trainingDays
-                        ? String(
-                            formData.trainingDays
-                          )
+                        ? String(formData.trainingDays)
                         : ""
                     }
                     onChange={(value) =>
                       handleChange(
                         "trainingDays",
-                        value
-                          ? Number(value)
-                          : null
+                        value ? Number(value) : null
                       )
                     }
                     options={[
-                      {
-                        value: "2",
-                        label:
-                          "2 Days / Week",
-                      },
-                      {
-                        value: "3",
-                        label:
-                          "3 Days / Week",
-                      },
-                      {
-                        value: "4",
-                        label:
-                          "4 Days / Week",
-                      },
-                      {
-                        value: "5",
-                        label:
-                          "5 Days / Week",
-                      },
-                      {
-                        value: "6",
-                        label:
-                          "6 Days / Week",
-                      },
+                      { value: "2", label: "2 Days / Week" },
+                      { value: "3", label: "3 Days / Week" },
+                      { value: "4", label: "4 Days / Week" },
+                      { value: "5", label: "5 Days / Week" },
+                      { value: "6", label: "6 Days / Week" },
                     ]}
                   />
 
                   {/* WORKOUT PROGRAM */}
 
                   <EditSelect
-                    icon={
-                      <Dumbbell size={18} />
-                    }
+                    icon={<Dumbbell size={18} />}
                     label="Workout Program"
-                    value={
-                      formData.selectedProgram
-                    }
+                    value={formData.selectedProgram}
                     onChange={(value) =>
-                      handleChange(
-                        "selectedProgram",
-                        value
-                      )
+                      handleChange("selectedProgram", value)
                     }
-                    options={compatiblePrograms.map(
-                      (program) => ({
-                        value:
-                          program.id,
-                        label:
-                          program.name,
-                      })
-                    )}
+                    options={compatiblePrograms.map((program) => ({
+                      value: program.id,
+                      label: program.name,
+                    }))}
                     disabled={
                       !formData.experience ||
                       !formData.trainingDays
                     }
                   />
-
                 </div>
               )}
 
-              {/* =================================
-                  PROGRAM INFO
-              ================================= */}
+              {/* PROGRAM INFO */}
 
               {editing &&
                 formData.experience &&
                 formData.trainingDays && (
                   <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
-
                     <div className="flex items-start gap-3">
-
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black text-white">
-                        <Dumbbell
-                          size={18}
-                        />
+                        <Dumbbell size={18} />
                       </div>
 
                       <div>
@@ -1279,50 +914,27 @@ export default function ProfilePage() {
                         </p>
 
                         <p className="mt-1 text-sm text-zinc-500">
-                          Showing programs that
-                          match your{" "}
-                          {formatExperience(
-                            formData.experience
-                          )}{" "}
-                          level and{" "}
-                          {
-                            formData.trainingDays
-                          }{" "}
-                          training days.
+                          Showing programs that match your{" "}
+                          {formatExperience(formData.experience)}{" "}
+                          level and {formData.trainingDays} training days.
                         </p>
 
                         <p className="mt-2 text-xs font-medium text-zinc-400">
-                          {
-                            compatiblePrograms.length
-                          }{" "}
-                          compatible program
-                          {compatiblePrograms.length !==
-                          1
-                            ? "s"
-                            : ""}{" "}
-                          available
+                          {compatiblePrograms.length} compatible program
+                          {compatiblePrograms.length !== 1 ? "s" : ""} available
                         </p>
                       </div>
-
                     </div>
-
                   </div>
                 )}
-
             </section>
 
-            {/* =================================
-                CURRENT PROGRAM
-            ================================= */}
+            {/* CURRENT PROGRAM */}
 
             <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm md:p-8">
-
               <div className="flex items-start gap-4">
-
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-800">
-                  <Dumbbell
-                    size={24}
-                  />
+                  <Dumbbell size={24} />
                 </div>
 
                 <div>
@@ -1331,8 +943,7 @@ export default function ProfilePage() {
                   </p>
 
                   <h2 className="mt-2 text-2xl font-bold text-zinc-900">
-                    {selectedProgram?.name ??
-                      "No program selected"}
+                    {selectedProgram?.name ?? "No program selected"}
                   </h2>
 
                   <p className="mt-2 text-sm text-zinc-500">
@@ -1341,47 +952,33 @@ export default function ProfilePage() {
                       : "Complete your training preferences to select a program."}
                   </p>
                 </div>
-
               </div>
-
-              {/* Program description */}
 
               {selectedProgram?.description && (
                 <div className="mt-6 rounded-2xl bg-zinc-50 p-4">
                   <p className="text-sm leading-6 text-zinc-600">
-                    {
-                      selectedProgram.description
-                    }
+                    {selectedProgram.description}
                   </p>
                 </div>
               )}
-
             </section>
 
-            {/* =================================
-                WORKOUT PROGRAM GUIDE
-            ================================= */}
+            {/* WORKOUT PROGRAM GUIDE */}
 
             <WorkoutProgramGuide />
 
-            {/* =================================
-                EDIT NOTE
-            ================================= */}
+            {/* EDIT NOTE */}
 
             {editing && (
               <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-500">
                 <span className="font-semibold text-zinc-900">
                   Tip:
                 </span>{" "}
-                Changing your experience or
-                training days will automatically
-                remove incompatible workout
-                programs.
+                Changing your experience or training days will automatically
+                remove incompatible workout programs.
               </div>
             )}
-
           </div>
-
         </main>
       </div>
     </ProtectedRoute>

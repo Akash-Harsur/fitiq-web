@@ -71,7 +71,6 @@ function ProgressContent() {
     }
 
     if (!user) {
-      setLoading(false);
       return;
     }
 

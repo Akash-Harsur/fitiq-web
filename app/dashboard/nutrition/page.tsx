@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -39,44 +38,31 @@ export default function NutritionPage() {
   // EDITABLE BODY STATS
   // =========================================
 
-  const [weightInput, setWeightInput] =
-    useState("");
+  const [weightDraft, setWeightDraft] =
+    useState<string | null>(null);
 
-  const [heightInput, setHeightInput] =
-    useState("");
+  const [heightDraft, setHeightDraft] =
+    useState<string | null>(null);
 
-  const [selectedGoal, setSelectedGoal] =
-    useState("");
+  const [goalDraft, setGoalDraft] =
+    useState<string | null>(null);
+
+  const weightInput =
+    weightDraft ??
+    (profile?.weight ? String(profile.weight) : "");
+
+  const heightInput =
+    heightDraft ??
+    (profile?.height ? String(profile.height) : "");
+
+  const selectedGoal =
+    goalDraft ?? (profile?.goal ?? "");
 
   const [saving, setSaving] =
     useState(false);
 
   const [saveMessage, setSaveMessage] =
     useState("");
-
-  // =========================================
-  // LOAD PROFILE VALUES INTO EDITABLE FIELDS
-  // =========================================
-
-  useEffect(() => {
-    if (!profile) return;
-
-    setWeightInput(
-      profile.weight
-        ? String(profile.weight)
-        : ""
-    );
-
-    setHeightInput(
-      profile.height
-        ? String(profile.height)
-        : ""
-    );
-
-    setSelectedGoal(
-      profile.goal || ""
-    );
-  }, [profile]);
 
   // =========================================
   // VALIDATION
@@ -244,6 +230,10 @@ export default function NutritionPage() {
           goal: selectedGoal,
         });
       }
+
+      setWeightDraft(null);
+      setHeightDraft(null);
+      setGoalDraft(null);
 
       setSaveMessage(
         "Changes saved successfully."
@@ -521,7 +511,7 @@ export default function NutritionPage() {
                         step="0.1"
                         value={weightInput}
                         onChange={(e) => {
-                          setWeightInput(
+                          setWeightDraft(
                             e.target.value
                           );
                           setSaveMessage("");
@@ -567,7 +557,7 @@ export default function NutritionPage() {
                         step="0.1"
                         value={heightInput}
                         onChange={(e) => {
-                          setHeightInput(
+                          setHeightDraft(
                             e.target.value
                           );
                           setSaveMessage("");
@@ -601,7 +591,7 @@ export default function NutritionPage() {
                     <select
                       value={selectedGoal}
                       onChange={(e) => {
-                        setSelectedGoal(
+                        setGoalDraft(
                           e.target.value
                         );
                         setSaveMessage("");

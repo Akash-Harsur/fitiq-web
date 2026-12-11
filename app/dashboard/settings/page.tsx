@@ -1,7 +1,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+    useCallback,
+    useSyncExternalStore,
+} from "react";
+
 import {
     User,
     Lock,
@@ -16,6 +20,8 @@ import {
     ChevronRight,
 } from "lucide-react";
 
+import type { LucideIcon } from "lucide-react";
+
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
@@ -26,100 +32,229 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 type WeightUnit = "kg" | "lb";
 
+const PREFERENCE_EVENT = "fitviq-preferences-changed";
+
+/*
+ * LOCAL STORAGE PREFERENCE HOOK
+ *
+ * Reads saved preferences without setting state inside an effect.
+ * Supports server rendering and browser hydration.
+ */
+
+function useStoredPreference(
+    key: string,
+    defaultValue: string
+) {
+    const subscribe = useCallback(
+        (callback: () => void) => {
+            if (typeof window === "undefined") {
+                return () => {};
+            }
+
+            window.addEventListener("storage", callback);
+            window.addEventListener(PREFERENCE_EVENT, callback);
+
+            return () => {
+                window.removeEventListener("storage", callback);
+                window.removeEventListener(PREFERENCE_EVENT, callback);
+            };
+        },
+        []
+    );
+
+    const getSnapshot = useCallback(() => {
+        if (typeof window === "undefined") {
+            return defaultValue;
+        }
+
+        return window.localStorage.getItem(key) ?? defaultValue;
+    }, [key, defaultValue]);
+
+    const getServerSnapshot = useCallback(
+        () => defaultValue,
+        [defaultValue]
+    );
+
+    return useSyncExternalStore(
+        subscribe,
+        getSnapshot,
+        getServerSnapshot
+    );
+}
+
+/*
+ * SAVE PREFERENCE
+ */
+
+function savePreference(key: string, value: string) {
+    if (typeof window === "undefined") {
+        return;
+    }
+
+    window.localStorage.setItem(key, value);
+
+    window.dispatchEvent(
+        new Event(PREFERENCE_EVENT)
+    );
+}
+
+/*
+ * REUSABLE SETTING ROW
+ */
+
+type SettingRowProps = {
+    icon: LucideIcon;
+    title: string;
+    description?: string;
+    children?: React.ReactNode;
+};
+
+function SettingRow({
+    icon: Icon,
+    title,
+    description,
+    children,
+}: SettingRowProps) {
+    return (
+        <div className="flex items-center justify-between gap-6 border-b border-zinc-100 px-5 py-5 last:border-b-0">
+            <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
+                    <Icon size={20} />
+                </div>
+
+                <div className="min-w-0">
+                    <p className="font-semibold text-zinc-900">
+                        {title}
+                    </p>
+
+                    {description && (
+                        <p className="mt-1 text-sm text-zinc-500">
+                            {description}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            {children}
+        </div>
+    );
+}
+
+/*
+ * REUSABLE TOGGLE
+ */
+
+type ToggleProps = {
+    checked: boolean;
+    onChange: (value: boolean) => void;
+};
+
+function Toggle({
+    checked,
+    onChange,
+}: ToggleProps) {
+    return (
+        <button
+            type="button"
+            onClick={() => onChange(!checked)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                checked ? "bg-black" : "bg-zinc-300"
+            }`}
+            aria-pressed={checked}
+            aria-label="Toggle setting"
+        >
+            <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${
+                    checked ? "left-6" : "left-1"
+                }`}
+            />
+        </button>
+    );
+}
+
+/*
+ * SETTINGS PAGE
+ */
+
 export default function SettingsPage() {
     const router = useRouter();
     const { user } = useAuth();
 
-    const [weightUnit, setWeightUnit] =
-        useState<WeightUnit>("kg");
+    /*
+     * LOAD SAVED PREFERENCES
+     */
 
-    const [restTimer, setRestTimer] =
-        useState("90");
+    const savedWeightUnit = useStoredPreference(
+        "weightUnit",
+        "kg"
+    );
 
-    const [warmupSets, setWarmupSets] =
-        useState(true);
+    const savedRestTimer = useStoredPreference(
+        "restTimer",
+        "90"
+    );
 
-    const [workoutReminders, setWorkoutReminders] =
-        useState(true);
+    const savedWarmupSets = useStoredPreference(
+        "warmupSets",
+        "true"
+    );
 
-    const [progressReminders, setProgressReminders] =
-        useState(true);
+    const savedWorkoutReminders = useStoredPreference(
+        "workoutReminders",
+        "true"
+    );
 
-    // LOAD SAVED PREFERENCES
-    useEffect(() => {
-        const savedUnit =
-            localStorage.getItem("weightUnit");
+    const savedProgressReminders = useStoredPreference(
+        "progressReminders",
+        "true"
+    );
 
-        const savedRest =
-            localStorage.getItem("restTimer");
+    /*
+     * VALIDATE PREFERENCE VALUES
+     */
 
-        const savedWarmup =
-            localStorage.getItem("warmupSets");
+    const weightUnit: WeightUnit =
+        savedWeightUnit === "lb" ? "lb" : "kg";
 
-        const savedWorkoutReminder =
-            localStorage.getItem("workoutReminders");
+    const restTimer = savedRestTimer;
 
-        const savedProgressReminder =
-            localStorage.getItem("progressReminders");
+    const warmupSets =
+        savedWarmupSets === "true";
 
-        if (savedUnit === "kg" || savedUnit === "lb") {
-            setWeightUnit(savedUnit);
-        }
+    const workoutReminders =
+        savedWorkoutReminders === "true";
 
-        if (savedRest) {
-            setRestTimer(savedRest);
-        }
+    const progressReminders =
+        savedProgressReminders === "true";
 
-        if (savedWarmup !== null) {
-            setWarmupSets(savedWarmup === "true");
-        }
+    /*
+     * PREFERENCE HELPERS
+     */
 
-        if (savedWorkoutReminder !== null) {
-            setWorkoutReminders(
-                savedWorkoutReminder === "true"
-            );
-        }
-
-        if (savedProgressReminder !== null) {
-            setProgressReminders(
-                savedProgressReminder === "true"
-            );
-        }
-    }, []);
-
-    // PREFERENCE HELPERS
     const updateWeightUnit = (value: WeightUnit) => {
-        setWeightUnit(value);
-        localStorage.setItem("weightUnit", value);
+        savePreference("weightUnit", value);
     };
 
     const updateRestTimer = (value: string) => {
-        setRestTimer(value);
-        localStorage.setItem("restTimer", value);
+        savePreference("restTimer", value);
     };
 
     const updateWarmupSets = (value: boolean) => {
-        setWarmupSets(value);
-        localStorage.setItem("warmupSets", String(value));
+        savePreference("warmupSets", String(value));
     };
 
     const updateWorkoutReminders = (value: boolean) => {
-        setWorkoutReminders(value);
-        localStorage.setItem(
-            "workoutReminders",
-            String(value)
-        );
+        savePreference("workoutReminders", String(value));
     };
 
     const updateProgressReminders = (value: boolean) => {
-        setProgressReminders(value);
-        localStorage.setItem(
-            "progressReminders",
-            String(value)
-        );
+        savePreference("progressReminders", String(value));
     };
 
-    // LOGOUT
+    /*
+     * LOGOUT
+     */
+
     const handleLogout = async () => {
         try {
             await signOut(auth);
@@ -129,82 +264,22 @@ export default function SettingsPage() {
         }
     };
 
-    // REUSABLE SETTING ROW
-    const SettingRow = ({
-        icon: Icon,
-        title,
-        description,
-        children,
-    }: {
-        icon: any;
-        title: string;
-        description?: string;
-        children?: React.ReactNode;
-    }) => {
-        return (
-            <div className="flex items-center justify-between gap-6 border-b border-zinc-100 px-5 py-5 last:border-b-0">
-                <div className="flex min-w-0 items-center gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700">
-                        <Icon size={20} />
-                    </div>
-
-                    <div className="min-w-0">
-                        <p className="font-semibold text-zinc-900">
-                            {title}
-                        </p>
-
-                        {description && (
-                            <p className="mt-1 text-sm text-zinc-500">
-                                {description}
-                            </p>
-                        )}
-                    </div>
-                </div>
-
-                {children}
-            </div>
-        );
-    };
-
-    // TOGGLE
-    const Toggle = ({
-        checked,
-        onChange,
-    }: {
-        checked: boolean;
-        onChange: (value: boolean) => void;
-    }) => {
-        return (
-            <button
-                type="button"
-                onClick={() => onChange(!checked)}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                    checked ? "bg-black" : "bg-zinc-300"
-                }`}
-                aria-pressed={checked}
-            >
-                <span
-                    className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${
-                        checked ? "left-6" : "left-1"
-                    }`}
-                />
-            </button>
-        );
-    };
-
     return (
         <ProtectedRoute>
             <div className="flex min-h-screen bg-zinc-50">
 
                 {/* SIDEBAR */}
+
                 <Sidebar />
 
                 {/* MAIN CONTENT */}
+
                 <main className="min-w-0 flex-1">
                     <div className="px-4 py-6 md:px-8 md:py-8">
                         <div className="mx-auto max-w-5xl">
 
                             {/* HEADER */}
+
                             <div className="mb-8">
                                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
                                     FitVIQ
@@ -221,6 +296,7 @@ export default function SettingsPage() {
                             </div>
 
                             {/* ACCOUNT */}
+
                             <section className="mb-6">
                                 <h2 className="mb-3 px-1 text-lg font-bold text-zinc-900">
                                     Account
@@ -267,6 +343,7 @@ export default function SettingsPage() {
                             </section>
 
                             {/* WORKOUT PREFERENCES */}
+
                             <section className="mb-6">
                                 <h2 className="mb-3 px-1 text-lg font-bold text-zinc-900">
                                     Workout Preferences
@@ -326,6 +403,7 @@ export default function SettingsPage() {
                             </section>
 
                             {/* NOTIFICATIONS */}
+
                             <section className="mb-6">
                                 <h2 className="mb-3 px-1 text-lg font-bold text-zinc-900">
                                     Notifications
@@ -357,6 +435,7 @@ export default function SettingsPage() {
                             </section>
 
                             {/* SUPPORT */}
+
                             <section className="mb-6">
                                 <h2 className="mb-3 px-1 text-lg font-bold text-zinc-900">
                                     Support
@@ -376,6 +455,7 @@ export default function SettingsPage() {
                                                 <p className="font-semibold text-zinc-900">
                                                     Help & FAQ
                                                 </p>
+
                                                 <p className="mt-1 text-sm text-zinc-500">
                                                     Find answers to common questions
                                                 </p>
@@ -401,6 +481,7 @@ export default function SettingsPage() {
                                                 <p className="font-semibold text-zinc-900">
                                                     Contact Support
                                                 </p>
+
                                                 <p className="mt-1 text-sm text-zinc-500">
                                                     Get help from the FitVIQ team
                                                 </p>
@@ -416,6 +497,7 @@ export default function SettingsPage() {
                             </section>
 
                             {/* ACCOUNT ACTIONS */}
+
                             <section className="mb-10">
                                 <h2 className="mb-3 px-1 text-lg font-bold text-red-600">
                                     Account Actions
@@ -435,6 +517,7 @@ export default function SettingsPage() {
                                             <p className="font-semibold text-red-600">
                                                 Logout
                                             </p>
+
                                             <p className="mt-1 text-sm text-zinc-500">
                                                 Sign out of your FitVIQ account
                                             </p>
@@ -453,6 +536,7 @@ export default function SettingsPage() {
                                             <p className="font-semibold text-red-600">
                                                 Delete Account
                                             </p>
+
                                             <p className="mt-1 text-sm text-zinc-500">
                                                 Permanently delete your FitVIQ account
                                             </p>

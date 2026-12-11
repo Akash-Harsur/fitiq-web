@@ -35,7 +35,7 @@ export default function PrivacyPage() {
               </h2>
 
               <p>
-                FitVIQ ("FitVIQ", "we", "our", or "us") respects your privacy
+                FitVIQ (&quot;FitVIQ&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) respects your privacy
                 and is committed to protecting your personal information.
                 This Privacy Policy explains what information we collect,
                 how we use it, how it may be shared and the choices available
@@ -260,7 +260,7 @@ export default function PrivacyPage() {
               </p>
 
               <p className="mt-4">
-                Your use of Google Sign-In is also subject to Google's
+                Your use of Google Sign-In is also subject to Google&apos;s
                 applicable terms and privacy policies.
               </p>
             </section>
@@ -514,7 +514,7 @@ export default function PrivacyPage() {
             {/* 14 */}
             <section>
               <h2 className="mb-3 text-2xl font-bold text-gray-900">
-                14. Children's Privacy
+                14. Children&apos;s Privacy
               </h2>
 
               <p>
@@ -550,7 +550,7 @@ export default function PrivacyPage() {
 
               <p className="mt-4">
                 Any updated version will be published on this page with a
-                revised "Last updated" date.
+                revised &quot;Last updated&quot; date.
               </p>
 
               <p className="mt-4">
@@ -598,7 +598,7 @@ export default function PrivacyPage() {
 
               <p className="mt-4">
                 For privacy-related requests, please use the subject line
-                "FitVIQ Privacy Request".
+                &quot;FitVIQ Privacy Request&quot;.
               </p>
 
               <p className="mt-4">
@@ -619,7 +619,7 @@ export default function PrivacyPage() {
             {/* Final Note */}
             <section className="border-t border-gray-200 pt-8">
               <p className="text-sm text-gray-500">
-                This Privacy Policy describes FitVIQ's intended and current
+                This Privacy Policy describes FitVIQ&apos;s intended and current
                 practices based on the functionality available at the time
                 of publication. It should be updated whenever new features,
                 data collection practices, integrations or payment services

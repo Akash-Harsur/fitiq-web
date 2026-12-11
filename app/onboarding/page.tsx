@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -24,27 +25,22 @@ const TOTAL_STEPS = 6;
 
 type FormData = {
   fullName: string;
-  age: string;
+  dateOfBirth: string;
   gender: string;
-
   height: string;
   weight: string;
-
   goal:
-  | "muscle-gain"
-  | "fat-loss"
-  | "body-recomposition"
-  | "strength"
-  | "";
-
+    | "muscle-gain"
+    | "fat-loss"
+    | "body-recomposition"
+    | "strength"
+    | "";
   experience:
-  | "beginner"
-  | "intermediate"
-  | "advanced"
-  | "";
-
+    | "beginner"
+    | "intermediate"
+    | "advanced"
+    | "";
   trainingDays: number | null;
-
   selectedProgram: string;
 };
 
@@ -56,7 +52,6 @@ export default function OnboardingPage() {
   useEffect(() => {
     const checkOnboardingStatus = async () => {
       if (authLoading) return;
-
       if (!user) return;
 
       try {
@@ -81,26 +76,24 @@ export default function OnboardingPage() {
 
   const [formData, setFormData] = useState<FormData>({
     fullName: "",
-    age: "",
+    dateOfBirth: "",
     gender: "",
-
     height: "",
     weight: "",
-
     goal: "",
-
     experience: "",
-
     trainingDays: null,
-
     selectedProgram: "",
   });
 
-  const handleChange = (field: string, value: any) => {
+  const handleChange = (
+    field: string,
+    value: string | number | null
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
-    }));
+    }) as FormData);
   };
 
   const isCurrentStepValid = () => {
@@ -108,7 +101,9 @@ export default function OnboardingPage() {
       case 1:
         return (
           formData.fullName.trim() !== "" &&
-          formData.age.trim() !== "" &&
+          formData.dateOfBirth !== "" &&
+          formData.dateOfBirth <=
+            new Date().toISOString().split("T")[0] &&
           formData.gender !== ""
         );
 
@@ -158,22 +153,15 @@ export default function OnboardingPage() {
         doc(db, "users", user.uid),
         {
           fullName: formData.fullName,
-          age: Number(formData.age),
+          dateOfBirth: formData.dateOfBirth,
           gender: formData.gender,
-
           height: Number(formData.height),
           weight: Number(formData.weight),
-
           goal: formData.goal,
-
           experience: formData.experience,
-
           trainingDays: formData.trainingDays,
-
           selectedProgram: formData.selectedProgram,
-
           onboardingCompleted: true,
-
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         },
@@ -209,7 +197,7 @@ export default function OnboardingPage() {
               {currentStep === 1 && (
                 <PersonalStep
                   fullName={formData.fullName}
-                  age={formData.age}
+                  dateOfBirth={formData.dateOfBirth}
                   gender={formData.gender}
                   onChange={handleChange}
                 />
@@ -234,9 +222,9 @@ export default function OnboardingPage() {
                 <ExperienceStep
                   experience={
                     formData.experience as
-                    | "beginner"
-                    | "intermediate"
-                    | "advanced"
+                      | "beginner"
+                      | "intermediate"
+                      | "advanced"
                   }
                   onChange={handleChange}
                 />
@@ -246,9 +234,9 @@ export default function OnboardingPage() {
                 <TrainingDaysStep
                   experience={
                     formData.experience as
-                    | "beginner"
-                    | "intermediate"
-                    | "advanced"
+                      | "beginner"
+                      | "intermediate"
+                      | "advanced"
                   }
                   trainingDays={formData.trainingDays}
                   onChange={handleChange}
@@ -262,9 +250,9 @@ export default function OnboardingPage() {
                   <RecommendationStep
                     experience={
                       formData.experience as
-                      | "beginner"
-                      | "intermediate"
-                      | "advanced"
+                        | "beginner"
+                        | "intermediate"
+                        | "advanced"
                     }
                     goal={formData.goal}
                     trainingDays={formData.trainingDays}
